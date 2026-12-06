@@ -47,7 +47,85 @@
 
   <link rel="preload" as="image" href="assets/1343297.webp" type="image/webp">
   <link rel="stylesheet" href="css/styles.css">
-  <script type="module" src="js/main.js"></script>
+  <!-- Start-up. Browsers may keep using their copies of this site's files for
+       up to ten minutes, so first ask the server whether the code (js/ and
+       css/styles.css) has changed since. Unchanged files cost only a tiny
+       "not modified" reply; pictures and music aren't checked. Then start
+       js/main.js. See docs/DEVELOPMENT.md, "Updates and caching". -->
+  <script type="module">
+    const page = location.href.split('#')[0];
+    const main = new URL('js/main.js', document.baseURI).href;
+    const sheet = document.querySelector('link[rel="stylesheet"][href="css/styles.css"]');
+
+    // A file's text: the browser's copy if it has one ('force-cache'), or
+    // checked with the server ('no-cache', which also updates that copy).
+    const read = (url, cache) => fetch(url, { cache })
+      .then((response) => (response.ok ? response.text() : null))
+      .catch(() => null);
+
+    // The server's text, if it differs from the copy in use; otherwise null.
+    const newer = async (url) => {
+      const used = await read(url, 'force-cache');
+      const now = await read(url, 'no-cache');
+      return used !== null && now !== null && used !== now ? now : null;
+    };
+
+    // Whether the server's page differs from this one (its body, without the
+    // <noscript> fallbacks), i.e. this page is an older copy.
+    const markup = (doc) => [...doc.body.children]
+      .filter((element) => !element.matches('noscript, script'))
+      .map((element) => element.outerHTML).join('');
+    const pageChanged = async () => {
+      const html = await read(page, 'no-cache');
+      return html !== null
+        && markup(new DOMParser().parseFromString(html, 'text/html')) !== markup(document);
+    };
+
+    // Collects a module and every module it imports, and so on, reading
+    // each one with the given cache mode.
+    const collect = async (url, cache, found) => {
+      if (found.has(url)) return;
+      found.add(url);
+      const code = (await read(url, cache)) || '';
+      const imports = [...code.matchAll(/\b(?:from|import)\s*\(?\s*['"](\.\.?\/[^'"]+\.js)['"]/g)];
+      await Promise.all(imports.map((match) => collect(new URL(match[1], url).href, cache, found)));
+    };
+
+    // Swaps in the newer stylesheet; the older one stays until it has loaded.
+    const restyle = (css) => {
+      let hash = 0;
+      for (let i = 0; i < css.length; i += 1) hash = (hash * 31 + css.charCodeAt(i)) | 0;
+      const fresh = sheet.cloneNode();
+      fresh.href = `css/styles.css?v=${(hash >>> 0).toString(36)}`;
+      fresh.addEventListener('load', () => sheet.remove(), { once: true });
+      fresh.addEventListener('error', () => fresh.remove(), { once: true });
+      sheet.after(fresh);
+    };
+
+    const update = async () => {
+      // A page shown from the browser's copy may itself be out of date. Then
+      // its own matching code is kept this time, so old and new never mix.
+      // (Nothing else is read before this, as a read can update a copy.)
+      const visit = performance.getEntriesByType('navigation')[0];
+      if (!(visit?.transferSize > 0) && (await pageChanged())) return;
+      const css = sheet ? newer(sheet.href) : null;
+      // Lists the modules from the browser's copies, then checks those copies
+      // with the server all at once (and any new modules that turn up).
+      // Files that just came from the network are current already.
+      const modules = new Set();
+      await collect(main, 'force-cache', modules);
+      const downloaded = (url) => performance.getEntriesByName(url).pop()?.transferSize > 0;
+      const checked = new Set();
+      await Promise.all([...modules].filter((url) => !downloaded(url))
+        .map((url) => collect(url, 'no-cache', checked)));
+      const style = await css;
+      if (style) restyle(style);
+    };
+
+    // Never hold the site back for long: start after 4 seconds regardless.
+    const patience = new Promise((resolve) => { setTimeout(resolve, 4000); });
+    Promise.race([update().catch(() => {}), patience]).then(() => import('./js/main.js'));
+  </script>
   <!-- Without JavaScript: skip the introduction and show the picture. -->
   <noscript>
     <style>

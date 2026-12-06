@@ -89,12 +89,17 @@ Use a private window so earlier visits don't interfere.
 6. **Errors:** the console (F12) shows no errors, and the Network tab no
    failed requests. A cancelled ("aborted") MP3 request when switching tracks
    quickly is normal.
+7. **Updates:** after publishing a change, wait a few minutes, then open the
+   site in the browser you used before, without clearing anything. The
+   change appears (see
+   [DEVELOPMENT.md](DEVELOPMENT.md#updates-and-caching)).
 
 ## What has been tested
 
 | Test | Result |
 |---|---|
 | Automated regression checks: Chromium, Firefox, WebKit | Passed |
+| Returning visitor gets updated letters and styles without clearing the cache: Chromium, Firefox, WebKit | Passed (December 2026, simulated GitHub Pages caching) |
 | Physical iPhone: layout and responsive behaviour | Passed (December 2026) |
 | Physical iPhone: audio playback | Passed (December 2026) |
 | Automated audio checks in WebKit | Not available (no audio in WebKit on Windows) |
@@ -116,6 +121,11 @@ and against the live site. They covered:
 - audio files that fail or never arrive (the letters still open)
 - a simulated slow connection (Chromium), serving from a subfolder, HTTPS,
   file types and range support on GitHub Pages
+- updates: a returning visitor, within the ten minutes a browser may reuse
+  its copies, sees a revised letter and stylesheet with progress and
+  settings kept, while unchanged files and the artwork and music aren't
+  downloaded again (Chromium, Firefox); a revised page and revised code
+  never mix (all three)
 
 WebKit on Windows has no audio, so the automated checks couldn't cover sound
 in Safari's engine; manual testing on a physical iPhone has confirmed that

@@ -10,6 +10,7 @@ Contents: [Architecture](#architecture) · [Files](#files) ·
 [Accessibility](#accessibility) ·
 [Saved progress and storage](#saved-progress-and-storage) ·
 [Deploying](#deploying-to-github-pages) ·
+[Updates and caching](#updates-and-caching) ·
 [A future year's site](#making-a-future-years-site)
 
 ---
@@ -19,7 +20,9 @@ Contents: [Architecture](#architecture) · [Files](#files) ·
 Static files only: plain HTML, CSS and JavaScript modules, with no build
 step, framework, backend or dependencies. Typefaces come from Google Fonts.
 
-- **Start-up** (`js/main.js`) reads the configuration, applies the release
+- **Start-up:** a short script in `index.html` first makes sure the latest
+  code is used (see [Updates and caching](#updates-and-caching)), then
+  starts `js/main.js`, which reads the configuration, applies the release
   version and `?resetprogress`, creates the shared letter dialog, music and
   atmosphere, and shows the first screen.
 - **Screens** are `<section data-screen="…">` elements, one visible at a
@@ -45,7 +48,8 @@ step, framework, backend or dependencies. Typefaces come from Google Fonts.
 ## Files
 
 ```
-index.html                          page markup, <head> metadata, letter dialog
+index.html                          page markup, <head> metadata, letter
+                                    dialog, start-up check for updates
 css/styles.css                      all styling, in numbered sections
 js/messages.js                      names, letters and other text
 js/settings.js                      music, effects, celebration, atmosphere,
@@ -221,6 +225,54 @@ Anyone with the link can open the site, and the letters are readable in the
 page source. On a free account the repository is public too, so its files
 can be browsed and downloaded. The robots tag only discourages search
 engines.
+
+## Updates and caching
+
+**Publishing an update needs no extra steps:** edit, commit and push as
+usual. There are no version numbers to change and no build.
+
+**How GitHub Pages caches.** Every file is sent with
+`Cache-Control: max-age=600`, so a browser may reuse its copy for up to ten
+minutes without asking. After that it checks with the server, which replies
+"not modified" (304, a few hundred bytes) or sends the new file. Without
+help, someone returning within those ten minutes could get the old letters.
+
+**What the site does about it.** Before starting `js/main.js`, a short script
+at the end of `<head>` in `index.html`:
+
+1. If the page itself came from the browser's copy, compares its markup with
+   the server's. If the page has changed since, this visit keeps its own,
+   matching older code, so old and new are never mixed. The next visit gets
+   both new.
+2. Otherwise, asks the server about `js/main.js`, every module it imports
+   (found automatically, so new modules need no listing) and
+   `css/styles.css`, all at once. Changed files download; unchanged ones
+   cost a 304.
+3. Starts `js/main.js`, now with the current code. A changed stylesheet is
+   swapped in once it has loaded.
+
+The artwork, music, sound effects and icons aren't checked: they keep
+GitHub's normal ten-minute caching. If the server is slow or unreachable,
+the site starts after at most four seconds with what it has. There are no
+reloads or notices. Saved progress and sound settings are untouched, and the
+check is independent of `PROGRESS_VERSION` and `STORAGE_NAMESPACE`.
+
+**When visitors see a change:**
+
+- GitHub's build takes about a minute (the repository's **Actions** tab),
+  and its servers (a content delivery network) may take a few more minutes
+  to pass the new files on everywhere. GitHub doesn't guarantee how long.
+- After that, a visitor sees the change the next time they open or reload
+  the site, without clearing anything. If `index.html` itself changed and
+  they visited within the previous ten minutes, it takes one more visit.
+- A page that's already open, including one a phone restores from its tab
+  list or the browser's Back button, keeps the version it opened with until
+  it's reloaded.
+
+GitHub Pages marks every file as changed with each publish, so returning
+visitors download the artwork and music once more after an update. That's
+the platform's behaviour and beyond the site's control; between updates,
+they come from the browser's cache.
 
 ## Making a future year's site
 

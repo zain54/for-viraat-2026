@@ -101,7 +101,10 @@ git push
 ```
 
 GitHub Pages republishes within a minute or two (the repository's
-**Actions** tab shows progress). Reload with Ctrl+F5 (Cmd+Shift+R on a Mac).
+**Actions** tab shows progress), and its servers can take a few more minutes
+to pass it on. Nothing else is needed, no version numbers or clearing caches:
+visitors get the new version the next time they open or reload the site
+([how this works](docs/DEVELOPMENT.md#updates-and-caching)).
 
 **For the birthday itself:** once every letter is in, change one line in
 `js/settings.js`:
@@ -133,7 +136,8 @@ see it as Viraat will.
 - [Configuration](docs/CONFIGURATION.md): letters and text, introduction, music,
   sound effects, atmosphere, title and link preview.
 - [Development](docs/DEVELOPMENT.md): structure, clickable shapes, events,
-  accessibility, saved progress, and making a future year's site.
+  accessibility, saved progress, updates and caching, and making a future
+  year's site.
 - [Testing](docs/TESTING.md): checklist, debug parameters, deployment checks,
   known limitations.
 
