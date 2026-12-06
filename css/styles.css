@@ -1134,7 +1134,8 @@ html::after {
   to   { transform: translate3d(1.5%, 1.2%, 0); opacity: 1; }
 }
 
-/* Faint flourishes in the top corners of wide screens. */
+/* Faint flourishes in three corners of wide screens (top left, top right,
+   bottom left; the music player has the bottom right). */
 .flourishes {
   position: fixed;
   inset: 0;

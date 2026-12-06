@@ -14,7 +14,7 @@
  *   js/components/envelopes.js       the named envelopes beneath the picture
  *   js/components/music-player.js    the music player in the corner
  *   js/audio.js                      playlist, volume, effects, ducking
- *   js/celebration.js                the one-time birthday toast
+ *   js/celebration.js                the birthday toast (and its replays)
  *   js/ambient.js                    drifting motes, atmosphere strengths
  *   js/progress.js                   letters read, final letter, visits
  *   js/storage.js                    remembering between visits
