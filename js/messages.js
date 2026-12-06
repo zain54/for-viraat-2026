@@ -104,22 +104,21 @@ export const MESSAGES = [
   {
     characterId: 'himmel',
     characterName: 'Himmel',
-    friendName: 'Friend Two',
+    friendName: 'Zain',
     message: `
-      Viraat!
+      Happy birthday, Viraat!
 
-      This placeholder is deliberately long, so you can see how a letter behaves when it doesn't fit on the screen. The letter scrolls inside its own page, while the picture behind it stays exactly where it was.
+      I'm incredibly thankful for the friendship we've developed and all the time we've spent in each other's company. From our conversations about games and manga to our weekly One Piece discussions, I've come to really cherish these little things that have become a regular part of my life. Having someone with whom I can share my enthusiasm for the things I love, and who always brings an interesting perspective of his own, is something I don't take for granted.
 
-      Think of this paragraph as the part where we remember the first time we all ended up somewhere we had no business being, laughing about something nobody else would understand, and staying far later than we had planned to.
+      You're genuinely one of the brightest and most hard-working people I know. I've always admired your creative sensibilities, your eye for detail, and the dedication with which you continue to refine your craft as a designer. It's a pleasure seeing what you come up with, and I have a great deal of respect for the time and effort you put into your work. I have little doubt that you'll accomplish great things, and I hope you give yourself enough credit for how far you've already come.
 
-      And this one is the part where we say the things we don't usually say out loud: that the ordinary days were the best ones, that you make every room a little warmer, and that it means a great deal to have you on the same journey as the rest of us.
+      As you enter another year of your life, I hope it brings you as much happiness and fulfillment as it does personal growth. I hope your efforts bear fruit, that you find yourself surrounded by good company, and that amidst all your ambitions, you always find the time to enjoy the little things in life.
 
-      Here's a bit more filler, so the scrolling is easy to test on a laptop. Long letters are welcome; the page will hold as many paragraphs as you want to write.
+      I'm glad our paths crossed, and I look forward to all the conversations, experiences, and memories we've yet to share.
 
-      And one last paragraph, because every good toast deserves a proper ending. Raise your mug. Here's to another year of adventures, big and small.
+      Here's to many more years of friendship.
 
-      Cheers,
-      Friend Two
+      Happy 21st, my friend!
     `,
   },
   {
