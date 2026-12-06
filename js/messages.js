@@ -90,16 +90,15 @@ export const MESSAGES = [
   {
     characterId: 'fern',
     characterName: 'Fern',
-    friendName: 'Friend One',
+    friendName: 'Claire',
     message: `
-      Dear Viraat,
+      Happy Birthday my dear Viru,
 
-      This is a placeholder letter. Replace it with your own words in js/messages.js. A blank line, like the one above, starts a new paragraph.
+      Firstly, while I know I haven't done the best for our store this year, you have always been there for me just as I will always be here for you! I will soon catch up to you.
 
-      Happy birthday. I'm really glad you're in my life.
+      Secondly, I know how much you dislike the idea of getting older but the more things change the more they stay the same... soon you'll be back on your endless grind to mastering design, so just enjoy today as best you can. You only turn 21 once..
 
-      With love,
-      Friend One
+      Take care Viraat, and see you soon.
     `,
   },
   {
