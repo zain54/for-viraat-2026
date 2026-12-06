@@ -108,13 +108,11 @@ export const MESSAGES = [
     message: `
       Happy birthday, Viraat!
 
-      I'm incredibly thankful for the friendship we've developed and all the time we've spent in each other's company. From our conversations about games and manga to our weekly One Piece discussions, I've come to really cherish these little things that have become a regular part of my life. Having someone with whom I can share my enthusiasm for the things I love, and who always brings an interesting perspective of his own, is something I don't take for granted.
+      I'm incredibly thankful for the friendship we've developed over the years. From our conversations about music, games and manga to our weekly One Piece discussions, I've come to really cherish these little things that have become a regular part of my life. Having someone with whom I can share my enthusiasm for the things I love, and who always brings an interesting perspective of his own, is something I don't take for granted.
 
       You're genuinely one of the brightest and most hard-working people I know. I've always admired your creative sensibilities, your eye for detail, and the dedication with which you continue to refine your craft as a designer. It's a pleasure seeing what you come up with, and I have a great deal of respect for the time and effort you put into your work. I have little doubt that you'll accomplish great things, and I hope you give yourself enough credit for how far you've already come.
 
       As you enter another year of your life, I hope it brings you as much happiness and fulfillment as it does personal growth. I hope your efforts bear fruit, that you find yourself surrounded by good company, and that amidst all your ambitions, you always find the time to enjoy the little things in life.
-
-      I'm glad our paths crossed, and I look forward to all the conversations, experiences, and memories we've yet to share.
 
       Here's to many more years of friendship.
 
