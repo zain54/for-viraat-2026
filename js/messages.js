@@ -138,9 +138,6 @@ export const MESSAGES = [
       People meet for a reason, and whatever the reason was for us meeting, I'm thankful for it.
 
       All the best, and blow out those candles!
-
-      With love,
-      Effy
     `,
   },
   {
