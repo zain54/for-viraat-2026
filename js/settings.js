@@ -18,6 +18,14 @@
  */
 export const PROGRESS_VERSION = 'preview-1';
 
+/**
+ * The name this site saves its progress and music settings under, in the
+ * visitor's browser. Every site on zain54.github.io shares one storage, so
+ * a future birthday site needs its own name here (e.g. 'for-viraat-2027'),
+ * or it would read and overwrite this one's.
+ */
+export const STORAGE_NAMESPACE = 'for-viraat-2026';
+
 /** The dark "click to open…" screen shown before the main page. */
 export const INTRO = {
   enabled: true,

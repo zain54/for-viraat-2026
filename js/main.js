@@ -32,7 +32,7 @@ import { createMusicPlayer } from './components/music-player.js';
 import { createAudio } from './audio.js';
 import { createDust, applyAtmosphere } from './ambient.js';
 import { createProgress } from './progress.js';
-import { handleResetParameter, applyProgressVersion } from './storage.js';
+import { handleResetParameter, applyProgressVersion, migrateLegacyKeys } from './storage.js';
 import { emit, on } from './events.js';
 import { isDebugRequested, enableDebug } from './debug.js';
 import * as intro from './screens/intro.js';
@@ -161,6 +161,7 @@ function trackInputModality() {
 /* -------------------------------------------------------------------------- */
 
 function start() {
+  migrateLegacyKeys(); // saved before storage names were per-site
   applyProgressVersion(PROGRESS_VERSION); // a new edition starts afresh
   handleResetParameter(); // ?resetprogress (before anything reads progress)
   applyAtmosphere(AMBIENT);

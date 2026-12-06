@@ -834,8 +834,24 @@ html.has-letter-open {
    the heading's flourish. */
 .letter--collective .letter__seal {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   margin-top: calc(1.6rem - 4px);
+}
+
+/* The year beneath the seal: small, widely spaced, in a quiet gold. The
+   left padding balances the space letter-spacing leaves after the last
+   digit, so it sits exactly under the seal's centre. */
+.letter__year {
+  margin: 0.8rem 0 0;
+  padding-left: 0.34em;
+  font-family: var(--font-text);
+  font-size: 0.76rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  letter-spacing: 0.34em;
+  color: var(--gold);
+  opacity: 0.85;
 }
 
 .letter__seal svg {

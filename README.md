@@ -1,4 +1,6 @@
-# Happy Birthday, Viraat
+# For Viraat — Birthday 2026
+
+Live at **https://zain54.github.io/for-viraat-2026/**
 
 A small birthday site. It opens on a dark card ("A little something from all
 of us. For Viraat. click to open..."). One click starts the music and the
@@ -322,7 +324,9 @@ hovering one lights its character in the picture.
 
 When the fourth letter is closed, the birthday toast plays (next section) and
 the final letter, `FINAL_LETTER`, opens by itself. It is dressed a little
-differently: gold rules, a flourish and a wax seal. Afterwards the hint
+differently: gold rules, a flourish, and a wax seal with the year, 2026,
+beneath it (written into `index.html`, so it stays 2026 whenever the site
+is revisited). Afterwards the hint
 beneath the envelopes is replaced by a larger gold envelope, "One last
 letter, from all of us". Opening it plays the toast again, with a shorter
 lead-in, and then the letter. Every letter can be reread as often as the
@@ -331,16 +335,17 @@ visitor likes.
 ### What's remembered between visits
 
 Progress is kept in the browser's local storage, so it survives closing the
-tab, reloading and coming back days later (on the same device and browser):
+tab, reloading and coming back days later. It belongs to that browser on
+that device only: one visitor's progress never affects anyone else's.
 
 | Key | Meaning |
 |---|---|
-| `birthday:visited` | has been here before ("Welcome back") |
-| `birthday:letters-read` | which of the four letters have been opened |
-| `birthday:final-unlocked` | all four were read |
-| `birthday:final-revealed` | the toast has played and the final letter was shown |
-| `birthday:sound` | music volume, mute and shuffle |
-| `birthday:progress-version` | the edition last seen (see below) |
+| `for-viraat-2026:visited` | has been here before ("Welcome back") |
+| `for-viraat-2026:letters-read` | which of the four letters have been opened |
+| `for-viraat-2026:final-unlocked` | all four were read |
+| `for-viraat-2026:final-revealed` | the toast has played and the final letter was shown |
+| `for-viraat-2026:sound` | music volume, mute and shuffle |
+| `for-viraat-2026:progress-version` | the edition last seen (see below) |
 
 The **automatic** celebration plays once. If the page is closed or reloaded
 in the middle of it, it plays again on the next visit, once the main page
@@ -357,6 +362,14 @@ Letters read, the final letter and the "welcome back" state are cleared (the
 sound settings are kept), and the parameter disappears from the address bar,
 so a reload doesn't reset again. To clear the sound settings too, run
 `localStorage.clear()` in the console (F12) and reload.
+
+**One storage per address.** Every GitHub Pages site under
+`zain54.github.io` shares the same browser storage, so each site needs its
+own name for what it saves: `STORAGE_NAMESPACE` in `js/settings.js`, here
+`'for-viraat-2026'`. A future site made from this one should change it
+(e.g. `'for-viraat-2027'`), or the two would read and overwrite each
+other's progress and music settings. Anything saved under the earliest
+preview's names (`birthday:…`) is moved across automatically.
 
 ### From the preview to the birthday release
 
@@ -444,14 +457,15 @@ spot and Alt + click to copy its coordinates.
 All in the `<head>` of **`index.html`** (link previews only read that file,
 never the JavaScript):
 
-- **Tab title**: `<title>For Viraat — From all of us</title>`.
+- **Tab title**: `<title>For Viraat — 2026</title>`.
 - **Tab icon**: `assets/favicon.svg`, a sprig of blue-moon weed in muted blue
   and green, and `assets/apple-touch-icon.png` (180 × 180) for iPhones and
   iPads.
 - **Link preview** (WhatsApp, iMessage, Discord, Slack, …): the `og:`
-  lines. The title is "For Viraat" and the description "A little something
-  from all of us." The picture, `assets/social-preview.jpg`, is a dark card
-  with "For Viraat" and three small blue flowers, so the illustration stays
+  lines. The title is "For Viraat · 2026" and the description "A little
+  something from all of us." The picture, `assets/social-preview.jpg`, is a
+  dark card with "For Viraat", three small blue flowers and a quiet "2026",
+  so the illustration stays
   a surprise. To use a different one: put a 1200 × 630 JPEG or PNG (under
   300 KB, or WhatsApp may not show it) in `assets/`, and change `og:image`,
   `twitter:image` and `og:image:alt`. After deploying, write `og:image` and
@@ -609,7 +623,7 @@ downloaded there by anyone who finds it.
 
 1. **The link preview's picture**: `og:image` and `twitter:image` in
    `index.html` must be the full address (most apps ignore anything else).
-   They're set to `https://zain54.github.io/for-viraat/assets/social-preview.jpg`;
+   They're set to `https://zain54.github.io/for-viraat-2026/assets/social-preview.jpg`;
    if the repository is ever renamed, update them. Check the preview by
    sending the link to yourself (apps remember a preview for a while).
 2. **Music and seeking**, on the live site, in a private/incognito window:

@@ -1,7 +1,8 @@
 /**
  * storage.js
  * ---------------------------------------------------------------------------
- * Remembers things between visits (localStorage): which letters have been
+ * Remembers things between visits (localStorage, under the name
+ * STORAGE_NAMESPACE from js/settings.js): which letters have been
  * read, whether the final letter has been unlocked and revealed, whether the
  * visitor has been here before, and the music settings.
  *
@@ -16,7 +17,11 @@
  * from the address, so a refresh doesn't reset again.
  */
 
-const PREFIX = 'birthday:';
+import { STORAGE_NAMESPACE } from './settings.js';
+
+const PREFIX = `${STORAGE_NAMESPACE || 'birthday'}:`;
+/** The prefix used before STORAGE_NAMESPACE existed (the first preview days). */
+const LEGACY_PREFIX = 'birthday:';
 
 /** Everything that belongs to "progress"; cleared by ?resetprogress. */
 export const PROGRESS_KEYS = ['visited', 'letters-read', 'final-unlocked', 'final-revealed'];
@@ -60,6 +65,28 @@ export function removeStored(keys) {
       storage()?.removeItem(PREFIX + key);
     } catch {
       /* ignore */
+    }
+  }
+}
+
+/** Every key this site saves. */
+const ALL_KEYS = [...PROGRESS_KEYS, 'sound', 'progress-version'];
+
+/**
+ * Move anything saved under the old 'birthday:' names to this site's own
+ * names (once), so visitors from the first preview days keep their place.
+ */
+export function migrateLegacyKeys() {
+  const store = storage();
+  if (!store || PREFIX === LEGACY_PREFIX) return;
+  for (const key of ALL_KEYS) {
+    try {
+      const old = store.getItem(LEGACY_PREFIX + key);
+      if (old === null) continue;
+      if (store.getItem(PREFIX + key) === null) store.setItem(PREFIX + key, old);
+      store.removeItem(LEGACY_PREFIX + key);
+    } catch {
+      /* storage unavailable: nothing to move */
     }
   }
 }
