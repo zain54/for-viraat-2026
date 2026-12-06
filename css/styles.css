@@ -1,0 +1,1869 @@
+/* ==========================================================================
+   Birthday site styles
+   --------------------------------------------------------------------------
+   1. Design tokens
+   2. Base
+   3. Screens (shared)
+   4. Gathering screen: heading, artwork, envelopes, hint, final envelope
+   5. Characters: hitboxes, highlight, focus
+   6. Letter (modal), and the final letter's special dress
+   7. Introduction (the dark "click to open…" screen) and the way out of it
+   8. Atmosphere: paper texture, warm light, vignette, ornaments, motes,
+      and the celebration layer
+   9. Music player
+  10. Debug mode
+  11. Reduced motion
+   ========================================================================== */
+
+
+/* 1. Design tokens
+   ========================================================================== */
+
+:root {
+  /* Exactly the artwork's flat background, so the image blends into the page. */
+  --color-page: #dedad5;
+
+  /* Warm near-black of the line art, and a softer version for small text. */
+  --color-ink: #2f2a26;
+  --color-ink-soft: #6e665e;
+  --color-letter-text: #37312c;
+
+  /* Letter paper: a warm off-white. */
+  --color-paper: #f6f2eb;
+  --shadow-rgb: 46 36 28;
+
+  /* Default accent (the wooden mugs). Each character overrides it in the
+     letter with their own colour from js/characters.js. */
+  --accent: #7a5c44;
+
+  --font-display: 'Cormorant Garamond', 'Cormorant', Garamond, Georgia, 'Times New Roman', serif;
+  --font-text: 'EB Garamond', Garamond, Georgia, 'Times New Roman', serif;
+
+  /* The artwork's proportions (width / height in pixels). */
+  --art-width: 2493;
+  --art-height: 1564;
+
+  /* Where the soft fade at the bottom of the artwork begins. The figures are
+     cut off by the bottom edge of the drawing, and this lets them fade into
+     the page instead. Set to 100% to switch the fade off. */
+  --art-fade-start: 90%;
+
+  /* Vertical rhythm of the main screen. The artwork's size is worked out
+     from these (see .stage), so keep them as variables. */
+  --screen-pad-top: clamp(1.25rem, 4.5vh, 3rem);
+  --screen-pad-bottom: clamp(1rem, 3.5vh, 2.5rem);
+  --screen-gap: clamp(0.5rem, 2.2vh, 1.5rem);
+  --title-size: clamp(1.75rem, min(1.3rem + 3.2vw, 7.5vh), 3.9rem);
+  --title-leading: 1.1;
+  --lede-size: clamp(1.05rem, 0.98rem + 0.45vw, 1.32rem);
+  --lede-leading: 1.45;
+  --instruction-size: 0.88rem;
+  --instruction-leading: 1.45;
+  --instruction-gap: 0.45rem;
+
+  /* The envelopes beneath the picture (one per letter), with names. The
+     row tucks up a little into the picture's faded bottom edge. */
+  --envelopes-height: 2.6rem;
+  --envelopes-tuck: calc(var(--screen-gap) * 0.45);
+  --envelope-width: 1.7rem;
+  --envelope-ink: #9a9087;      /* unopened: muted neutral */
+  --envelope-paper: #e8e4df;
+  --envelope-name: #655c54;     /* 4.7:1 on the page */
+
+  /* The final letter's gold envelope, which takes the hint's place. */
+  --final-envelope-height: 3.4rem;
+  --gold: #a8823e;
+  --gold-ink: #8a6a2e;
+  --gold-soft: #efe4cc;
+
+  /* The introduction: a warm near-black, and candle-lit text (r g b). */
+  --color-night: #0e0c0b;
+  --night-ink: 236 228 216;
+  /* Leaving it: the text fades first, then the dark lifts to the page. */
+  --intro-exit-delay: 350ms;
+  --intro-exit-fade: 900ms;
+
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-hover: 450ms;
+  --duration-letter: 380ms;
+}
+
+
+/* 2. Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: only light; /* see the color-scheme meta tag in index.html */
+  background: var(--color-page);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: var(--font-text);
+  line-height: 1.5;
+  overflow-x: clip; /* safety net: never scroll sideways */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Behind the introduction (e.g. when a phone overscrolls), stay dark. */
+html:has(.intro:not([hidden]):not(.is-leaving)) {
+  background: var(--color-night);
+}
+
+/* While a letter is open, the page behind it doesn't scroll. */
+html.has-letter-open {
+  overflow: hidden;
+}
+
+.noscript {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+
+/* 3. Screens (shared)
+   ========================================================================== */
+
+.screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--screen-gap);
+  padding:
+    max(env(safe-area-inset-top), var(--screen-pad-top))
+    clamp(0px, 4vw - 1rem, 2.5rem) /* edge to edge on phones */
+    max(env(safe-area-inset-bottom), var(--screen-pad-bottom));
+  animation: screen-arrive 1100ms var(--ease-out) both;
+}
+
+@keyframes screen-arrive {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+
+/* 4. Gathering screen
+   ========================================================================== */
+
+.gathering__header,
+.gathering__hint {
+  padding-inline: 1.25rem;
+  text-align: center;
+}
+
+.gathering__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: var(--title-size);
+  line-height: var(--title-leading);
+  letter-spacing: 0.005em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.gathering__lede {
+  margin: 0;
+  font-style: italic;
+  font-size: var(--lede-size);
+  line-height: var(--lede-leading);
+  color: #48413b;
+  text-wrap: balance;
+}
+
+.gathering__title:focus {
+  outline: none; /* focused only to guide screen readers after the intro */
+}
+
+.gathering__instruction {
+  margin: var(--instruction-gap) 0 0;
+  font-size: var(--instruction-size);
+  line-height: var(--instruction-leading);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #645c54;
+}
+
+/* Show the right wording for mouse vs. touch screens. */
+.only-touch { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+  .only-touch   { display: inline; }
+  .only-pointer { display: none; }
+}
+
+/*
+  The artwork. Its width is the smallest of:
+    • the available width (never cropped, never wider than the screen)
+    • 1680px (so it doesn't get soft on huge monitors)
+    • the width that lets the whole picture fit in the screen's height,
+      leaving room for the heading, envelopes and hint (--stage-chrome,
+      added up from the tokens above), but never shrinking below 24rem just
+      to avoid scrolling on very short screens
+  The height always follows from aspect-ratio, so it's never stretched.
+  If you add anything above or below the picture, add its height here too.
+*/
+.stage {
+  /* The hint and the final envelope share one spot: the taller counts. */
+  --hint-height: max(
+    var(--lede-size) * var(--lede-leading)
+      + var(--instruction-size) * var(--instruction-leading) + var(--instruction-gap),
+    var(--final-envelope-height)
+  );
+  --stage-chrome: calc(
+    var(--screen-pad-top) + var(--screen-pad-bottom) + 3 * var(--screen-gap)
+    + var(--title-size) * var(--title-leading)
+    + var(--envelopes-height) - var(--envelopes-tuck)
+    + var(--hint-height)
+    + 0.25rem
+  );
+
+  position: relative;
+  margin: 0;
+  width: min(100%, 1680px, max(calc((100vh - var(--stage-chrome)) * var(--art-width) / var(--art-height)), 24rem));
+  width: min(100%, 1680px, max(calc((100svh - var(--stage-chrome)) * var(--art-width) / var(--art-height)), 24rem));
+  aspect-ratio: var(--art-width) / var(--art-height);
+
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--art-fade-start), transparent);
+  mask-image: linear-gradient(to bottom, #000 var(--art-fade-start), transparent);
+}
+
+.stage__art,
+.stage__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage__art {
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.stage__overlay {
+  display: block;
+  overflow: visible;
+}
+
+/* Envelopes: one per letter, beneath the picture (js/components/envelopes.js),
+   each with its character's name. Closed and muted until read; then open,
+   tinted with the character's colour. The two drawings crossfade. */
+.envelopes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(0.6rem, 2.6vw, 1.6rem);
+  height: var(--envelopes-height);
+  margin: calc(-1 * var(--envelopes-tuck)) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.envelope {
+  --envelope-fill: var(--envelope-paper);
+  --envelope-inside: #dcd7d0;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  row-gap: 0.28rem;
+  min-width: 3.6rem;
+  height: var(--envelopes-height);
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--envelope-ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: color 700ms var(--ease-out), transform 400ms var(--ease-out);
+}
+
+/* A larger invisible touch area than the drawing itself. */
+.envelope::after {
+  content: '';
+  position: absolute;
+  inset: -0.35rem -0.2rem;
+}
+
+.envelope__art {
+  display: grid;
+}
+
+.envelope__icon {
+  grid-area: 1 / 1;
+  width: var(--envelope-width);
+  height: auto;
+  overflow: visible;
+  fill: var(--envelope-fill);
+  stroke: currentColor;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.envelope__line { fill: none; }
+.envelope__inside { fill: var(--envelope-inside); }
+.envelope__sheet { fill: var(--color-paper); stroke-width: 0.9; }
+
+.envelope__icon--open,
+.envelope.is-open .envelope__icon--closed {
+  opacity: 0;
+}
+
+.envelope.is-open .envelope__icon--open {
+  opacity: 1;
+}
+
+/* The character's name: always visible, quiet small capitals. */
+.envelope__name {
+  font-size: 0.84rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--envelope-name);
+  transition: color 700ms var(--ease-out);
+}
+
+/* Opened: a subdued version of the character's colour. */
+.envelope.is-open {
+  color: var(--envelope-accent);
+  opacity: 0.85;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .envelope.is-open {
+    opacity: 1;
+    color: color-mix(in srgb, var(--envelope-accent) 62%, #9a9087);
+    --envelope-fill: color-mix(in srgb, var(--envelope-accent) 12%, var(--envelope-paper));
+    --envelope-inside: color-mix(in srgb, var(--envelope-accent) 26%, var(--envelope-paper));
+  }
+
+  .envelope.is-open .envelope__name {
+    color: color-mix(in srgb, var(--envelope-accent) 70%, var(--envelope-name));
+  }
+}
+
+@media (hover: hover) {
+  .envelope:hover {
+    color: var(--color-ink-soft);
+    transform: translateY(-1px);
+  }
+  .envelope:hover .envelope__name {
+    color: var(--color-ink);
+  }
+  .envelope.is-open:hover {
+    color: var(--envelope-accent);
+  }
+}
+
+.envelope:focus,
+.final-envelope:focus {
+  outline: none;
+}
+
+:root:not([data-input="pointer"]) .envelope:focus-visible,
+:root:not([data-input="pointer"]) .final-envelope:focus-visible {
+  outline: 1.5px solid rgb(47 42 38 / 0.5);
+  outline-offset: 4px;
+}
+
+/* The hint and the final letter's envelope occupy the same spot; once the
+   final letter has been revealed (.is-complete), the hint fades away and the
+   gold envelope fades in, without moving anything. */
+.gathering__hint {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.gathering__hint > * {
+  grid-area: 1 / 1;
+}
+
+.gathering__prompt {
+  transition: opacity 700ms var(--ease-out), visibility 0s linear 700ms;
+}
+
+.gathering__final {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(5px);
+  transition: opacity 500ms ease, transform 500ms ease, visibility 0s linear 500ms;
+}
+
+.gathering__hint.is-complete .gathering__prompt {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.gathering__hint.is-complete .gathering__final {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 1800ms var(--ease-out) 400ms,
+    transform 2200ms var(--ease-out) 400ms,
+    visibility 0s;
+}
+
+.gathering__hint.is-instant * {
+  transition: none !important;
+}
+
+/* "One last letter, from all of us": larger, in subdued gold, sealed. */
+.final-envelope {
+  display: inline-grid;
+  justify-items: center;
+  row-gap: 0.3rem;
+  padding: 0.15rem 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.final-envelope__icon {
+  width: 2.5rem;
+  height: auto;
+  overflow: visible;
+  fill: var(--gold-soft);
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: transform 400ms var(--ease-out), filter 400ms ease;
+}
+
+.final-envelope__flap { fill: none; }
+.final-envelope__seal { fill: #b5894a; stroke: #8f6a32; stroke-width: 0.8; }
+.final-envelope__mark { fill: #f6e8c6; stroke: none; }
+
+.final-envelope__label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  color: var(--gold-ink);
+  transition: color 300ms ease;
+}
+
+@media (hover: hover) {
+  .final-envelope:hover .final-envelope__icon {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 0 6px rgb(214 172 92 / 0.5));
+  }
+  .final-envelope:hover .final-envelope__label {
+    color: #6e531f;
+  }
+}
+
+/* The ornament under the heading: placed in the gap below it, so it takes
+   no room from the picture. */
+.gathering__header {
+  position: relative;
+}
+
+.gathering__divider {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: clamp(6.5rem, 12vw, 9rem);
+  height: auto;
+  transform: translate(-50%, calc(var(--screen-gap) * 0.25));
+  fill: none;
+  stroke: #a8916a;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.gathering__divider circle {
+  fill: #a8916a;
+  stroke: none;
+}
+
+/* 5. Characters
+   ========================================================================== */
+
+/* The clickable shape is invisible; you only see its effect. */
+.hitbox {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+  outline: none;
+  pointer-events: all;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* The localized highlight: one pre-painted image per character inside the
+   overlay SVG (js/components/highlight-layers.js). JavaScript adds `is-lit`
+   on hover (mouse/pen), keyboard focus, and while that character's letter
+   is open. Only opacity animates, so the fade is smooth everywhere. */
+.highlight {
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-hover) var(--ease-out),
+    visibility 0s linear var(--duration-hover);
+}
+
+.highlight.is-lit {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--duration-hover) var(--ease-out), visibility 0s;
+}
+
+/* Keyboard focus indicator: a fine dashed outline around the region.
+   (:not([data-input="pointer"]): Safari treats focus restored after a tap
+   as keyboard focus; js/main.js records how the visitor last interacted.) */
+.focus-ring {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+:root:not([data-input="pointer"]) .hitbox:focus-visible ~ .focus-ring {
+  opacity: 1;
+}
+
+
+/* 6. Letter (modal)
+   ========================================================================== */
+
+/* The <dialog> fills the screen and is the soft dimmed overlay itself. */
+.letter {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--color-ink);
+  background: rgb(var(--shadow-rgb) / 0.4);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity var(--duration-letter) var(--ease-out);
+}
+
+.letter::backdrop {
+  background: transparent;
+}
+
+.letter.is-visible {
+  opacity: 1;
+}
+
+.letter__frame {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(env(safe-area-inset-top), clamp(0.75rem, 5vh, 3rem))
+    clamp(0.75rem, 4vw, 3rem)
+    max(env(safe-area-inset-bottom), clamp(0.75rem, 5vh, 3rem));
+}
+
+/* The sheet of paper. */
+.letter__paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 37rem);
+  max-height: 100%;
+  border-radius: 2px;
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse 120% 70% at 50% 0%, rgb(255 255 255 / 0.55), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .24 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.12),
+    0 10px 24px -8px rgb(var(--shadow-rgb) / 0.22),
+    0 34px 70px -24px rgb(var(--shadow-rgb) / 0.45);
+  transform: translateY(14px);
+  transition: transform var(--duration-letter) var(--ease-out);
+}
+
+.letter.is-visible .letter__paper {
+  transform: none;
+}
+
+/* A fine printed border, like stationery. */
+.letter__paper::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgb(122 98 74 / 0.16);
+  pointer-events: none;
+}
+
+.letter__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.letter__close svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.letter__close:hover {
+  color: var(--color-ink);
+  background-color: #ece6dc;
+}
+
+.letter__close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The scrolling part. Long letters scroll here, inside the paper, and
+   soft shadows at the top/bottom edges hint that there is more to read. */
+.letter__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding:
+    clamp(2.5rem, 7vw, 3.75rem)
+    clamp(1.6rem, 7vw, 4rem)
+    clamp(2.25rem, 6vw, 3.5rem);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(122 98 74 / 0.35) transparent;
+  background:
+    linear-gradient(var(--color-paper) 40%, rgb(246 242 235 / 0)) center top / 100% 2.5rem no-repeat local,
+    linear-gradient(rgb(246 242 235 / 0), var(--color-paper) 60%) center bottom / 100% 2.5rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgb(var(--shadow-rgb) / 0.12), transparent) center top / 100% 0.8rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgb(var(--shadow-rgb) / 0.12), transparent) center bottom / 100% 0.8rem no-repeat scroll;
+}
+
+.letter__header {
+  padding-right: 2.25rem; /* keep the name clear of the close button */
+}
+
+.letter__header::after {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 1px;
+  margin: 1.35rem 0 1.6rem;
+  background: var(--accent);
+  opacity: 0.6;
+}
+
+.letter__character {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 0.74rem;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.letter__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.55rem + 2vw, 2.65rem);
+  line-height: 1.05;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.letter__from {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-ink-soft);
+}
+
+.letter__body p {
+  margin: 0 0 1.05em;
+  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.24rem);
+  line-height: 1.72;
+  color: var(--color-letter-text);
+  white-space: pre-line;     /* keep single line breaks from messages.js */
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.letter__body p:last-child {
+  margin-bottom: 0;
+}
+
+/* The final letter as a dedication (FINAL_LETTER.align / italicOpening in
+   js/messages.js); the four letters are always set flush left. */
+.letter--centered .letter__body {
+  text-align: center;
+}
+
+.letter--centered .letter__body p {
+  text-wrap: balance;
+}
+
+.letter__opening {
+  font-style: italic;
+}
+
+
+/* The final letter, from everyone: the same paper, dressed up a little:
+   a gold double rule, a centred heading with a small flourish, a faint
+   golden warmth and a wax seal at the end. */
+.letter__flourish,
+.letter__seal {
+  display: none;
+}
+
+.letter--collective .letter__paper {
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.12),
+    0 10px 24px -8px rgb(var(--shadow-rgb) / 0.22),
+    0 34px 70px -24px rgb(var(--shadow-rgb) / 0.45),
+    inset 0 0 70px rgb(214 180 110 / 0.14);
+}
+
+.letter--collective .letter__paper::before {
+  border-color: rgb(168 130 62 / 0.38);
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px rgb(168 130 62 / 0.22);
+}
+
+.letter--collective .letter__header {
+  padding-inline: 2.25rem;
+  text-align: center;
+}
+
+.letter--collective .letter__header::after {
+  display: none;
+}
+
+.letter--collective .letter__title {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.letter--collective .letter__flourish {
+  display: block;
+  width: 7.5rem;
+  height: auto;
+  margin: 1.15rem auto 1.6rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.letter--collective .letter__flourish circle {
+  fill: var(--accent);
+  stroke: none;
+}
+
+/* The seal's outline is drawn centred in its 48 × 48 box (index.html), so
+   centring the box centres the wax itself. The box has about 4.5px of air
+   around the wax (for its shadow); the gap above it matches the one under
+   the heading's flourish. */
+.letter--collective .letter__seal {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(1.6rem - 4px);
+}
+
+.letter__seal svg {
+  display: block;
+  width: 3.1rem;
+  height: 3.1rem;
+  filter: drop-shadow(0 1px 1.5px rgb(var(--shadow-rgb) / 0.35));
+}
+
+.letter__seal-wax { fill: #b5894a; }
+.letter__seal-ring { fill: none; stroke: rgb(255 240 210 / 0.45); stroke-width: 1; }
+.letter__seal-mark { fill: rgb(255 242 214 / 0.75); }
+
+
+/* 7. Introduction
+   ==========================================================================
+   A fixed layer over everything until it's opened (js/screens/intro.js).
+   .intro__backdrop is the background: replace what's inside it (or its
+   styles) to use an illustration or animation instead of the dark. */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding:
+    max(env(safe-area-inset-top), 1.5rem)
+    1.5rem
+    max(env(safe-area-inset-bottom), 1.5rem);
+  color: rgb(var(--night-ink));
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity var(--intro-exit-fade) cubic-bezier(0.45, 0, 0.55, 1) var(--intro-exit-delay),
+    visibility 0s linear calc(var(--intro-exit-delay) + var(--intro-exit-fade));
+}
+
+.intro__backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-night);
+}
+
+/* A faint warm light, breathing very slowly. */
+.intro__light {
+  position: absolute;
+  inset: -10%;
+  background: radial-gradient(
+    ellipse 40% 34% at 50% 48%,
+    rgb(255 204 150 / 0.085),
+    rgb(255 190 130 / 0.03) 55%,
+    transparent 78%
+  );
+  animation: intro-breathe 9s ease-in-out infinite alternate;
+}
+
+/* Grain and a soft vignette. */
+.intro__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 50%, transparent 50%, rgb(0 0 0 / 0.5)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .88 0 0 0 0 .78 0 0 0 .2 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.intro__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: opacity 650ms ease, transform 900ms var(--ease-out), filter 650ms ease;
+}
+
+.intro__line {
+  margin: 0;
+  font-style: italic;
+  font-size: clamp(1.02rem, 0.95rem + 0.4vw, 1.28rem);
+  letter-spacing: 0.01em;
+  color: rgb(var(--night-ink) / 0.62);
+}
+
+.intro__dedication {
+  margin: 0.3em 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.6rem, 1.9rem + 3.2vw, 4.6rem);
+  line-height: 1.1;
+  color: rgb(var(--night-ink) / 0.94);
+}
+
+.intro__prompt {
+  margin-top: clamp(2.2rem, 7vh, 3.6rem);
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.19em;
+  color: rgb(var(--night-ink) / 0.8);
+  cursor: pointer;
+}
+
+.intro__prompt:focus {
+  outline: none;
+}
+
+.intro__prompt:focus-visible {
+  outline: 1px solid rgb(var(--night-ink) / 0.45);
+  outline-offset: 4px;
+}
+
+/* A returning visitor: "Welcome back, Viraat." is longer, so a bit smaller. */
+.intro--returning .intro__dedication {
+  margin-top: 0;
+  font-size: clamp(2.2rem, 1.6rem + 2.8vw, 4rem);
+}
+
+/* Embers drifting in the dark (js/ambient.js). */
+.dust--intro {
+  position: absolute;
+  z-index: auto;
+}
+
+/* Arriving: the three lines fade in one after another (JS adds .is-shown
+   once the typefaces are ready); then the prompt breathes gently. */
+.intro__line,
+.intro__dedication,
+.intro__prompt {
+  opacity: 0;
+}
+
+.intro.is-shown .intro__line {
+  animation: intro-in 1800ms var(--ease-out) 150ms both;
+}
+
+.intro.is-shown .intro__dedication {
+  animation: intro-in 2000ms var(--ease-out) 850ms both;
+}
+
+.intro.is-shown .intro__prompt {
+  animation:
+    intro-in 1600ms var(--ease-out) 2100ms both,
+    intro-prompt 3.2s ease-in-out 3700ms infinite alternate;
+}
+
+/* Leaving: text first, then the dark lifts to the warm page beneath. */
+.intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.intro.is-leaving .intro__content {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(2px);
+}
+
+@keyframes intro-in {
+  from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes intro-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* The prompt's slow breath: it dims a little and glows softly in turn. */
+@keyframes intro-prompt {
+  from { opacity: 1;    text-shadow: 0 0 14px rgb(var(--night-ink) / 0.22); }
+  to   { opacity: 0.68; text-shadow: 0 0 14px rgb(var(--night-ink) / 0); }
+}
+
+@keyframes intro-breathe {
+  from { opacity: 0.65; transform: scale(1); }
+  to   { opacity: 1;    transform: scale(1.04); }
+}
+
+/* Arrival from the introduction: the main screen is shown underneath the
+   fading dark, and its parts appear one after another (timed from the
+   click; js/screens/gathering.js removes data-arrival afterwards). */
+.screen--gathering[data-arrival="intro"] {
+  animation: none;
+}
+
+.screen--gathering[data-arrival="intro"] > * {
+  animation: arrive 800ms var(--ease-out) both;
+}
+
+.screen--gathering[data-arrival="intro"] > .gathering__header {
+  animation-name: arrive-rise;
+  animation-duration: 900ms;
+  animation-delay: 650ms;
+}
+
+.screen--gathering[data-arrival="intro"] > .stage-wrap {
+  animation-duration: 1000ms;
+  animation-delay: 800ms;
+}
+
+.screen--gathering[data-arrival="intro"] > .envelopes {
+  animation-delay: 1050ms;
+}
+
+.screen--gathering[data-arrival="intro"] > .gathering__hint {
+  animation-delay: 1150ms;
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes arrive-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+
+/* 8. Atmosphere
+   ==========================================================================
+   All of it ignores the mouse and touch (pointer-events: none), so the
+   characters and letters work exactly as before. */
+
+/* Paper texture over the whole page: a fine grain, like good drawing
+   paper. It sits above the picture as well, so
+   the picture still blends into the page without a visible edge.
+   Strength: AMBIENT.grain in js/settings.js (→ --grain-strength). */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: min(1, var(--grain-strength, 1));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .23 0 0 0 0 .16 0 0 0 .3 -.09'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Warm light and a soft vignette over the whole page. The light pools sit
+   in the open space beside the picture and drift very slowly;
+   the vignette shades the far edges. Strengths: AMBIENT.lighting and
+   AMBIENT.vignette (→ --light-strength, --vignette-strength). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -8%;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 26% 42% at 9% 40%, rgb(255 244 222 / calc(0.55 * var(--light-strength, 1))), transparent 100%),
+    radial-gradient(ellipse 24% 40% at 91% 46%, rgb(255 238 208 / calc(0.45 * var(--light-strength, 1))), transparent 100%);
+  animation: light-drift 38s ease-in-out infinite alternate;
+}
+
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 75% 70% at 50% 46%,
+    transparent 58%,
+    rgb(96 72 50 / calc(0.07 * var(--vignette-strength, 1))) 82%,
+    rgb(80 58 40 / calc(0.16 * var(--vignette-strength, 1))) 100%
+  );
+}
+
+@keyframes light-drift {
+  from { transform: translate3d(-1.5%, -1%, 0); opacity: 0.85; }
+  to   { transform: translate3d(1.5%, 1.2%, 0); opacity: 1; }
+}
+
+/* Faint flourishes in the top corners of wide screens. */
+.flourishes {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: none;
+}
+
+@media (min-width: 1100px) and (min-height: 640px) {
+  .flourishes {
+    display: block;
+  }
+}
+
+.flourish {
+  position: absolute;
+  top: clamp(0.75rem, 2vw, 1.5rem);
+  width: clamp(7rem, 9vw, 10rem);
+  height: auto;
+  fill: none;
+  stroke: #a08a68;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.32;
+}
+
+.flourish circle {
+  fill: #a08a68;
+  stroke: none;
+}
+
+.flourish--left { left: clamp(0.75rem, 2vw, 1.5rem); }
+.flourish--right { right: clamp(0.75rem, 2vw, 1.5rem); transform: scaleX(-1); }
+.flourish--bottom-left {
+  top: auto;
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  left: clamp(0.75rem, 2vw, 1.5rem);
+  transform: scaleY(-1);
+}
+
+.no-ornaments .ornament {
+  display: none !important;
+}
+
+/* The one-time birthday celebration (js/celebration.js): above the page,
+   below letters and the music player, never in the way of clicks. */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* While the final letter is open, a sharp copy of the celebration sits
+   inside the letter's dimmed overlay: in front of the dimming, behind the
+   paper, so it shows all around the letter without covering any words. */
+.letter > .celebration--over {
+  position: absolute;
+  z-index: 0;
+}
+
+.letter > .celebration--over ~ .letter__frame {
+  position: relative;
+  z-index: 1;
+}
+
+/* A very soft warm light behind the characters. It brightens light and
+   middle tones a little and leaves the line art dark (soft-light). The
+   wrapper has the page colour and is isolated, so the glow looks the same
+   over the picture and over the page around it. */
+.stage-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  isolation: isolate;
+  background: var(--color-page);
+}
+
+.stage-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 46% 50% at 50% 50%,
+    rgb(255 222 170 / calc(0.42 * var(--light-strength, 1))),
+    rgb(255 222 170 / calc(0.2 * var(--light-strength, 1))) 50%,
+    rgb(255 222 170 / 0) 100%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.is-debug .stage-wrap::after {
+  display: none;
+}
+
+/* Drifting motes (js/ambient.js). */
+.dust {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 3s ease;
+}
+
+.dust.is-shown {
+  opacity: 1;
+}
+
+
+/* 9. Music player
+   ==========================================================================
+   Bottom-right corner (js/components/music-player.js). Collapsed: a small
+   pill. Open: a compact panel on letter paper, above the pill. */
+
+.player {
+  --player-line: rgb(122 98 74 / 0.2);
+  position: fixed;
+  right: max(env(safe-area-inset-right), clamp(0.6rem, 1.8vw, 1.25rem));
+  bottom: max(env(safe-area-inset-bottom), clamp(0.6rem, 1.8vw, 1.25rem));
+  z-index: 8;
+  display: flex;
+  flex-direction: column-reverse; /* the panel (second in the page) above the pill */
+  align-items: flex-end;
+  gap: 0.5rem;
+  color: var(--color-ink);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1200ms var(--ease-out), visibility 0s linear 1200ms;
+  /* The box also spans the (hidden) panel: only the pill and the open panel
+     take clicks, never the empty space above the pill. */
+  pointer-events: none;
+}
+
+.player > * {
+  pointer-events: auto;
+}
+
+.player.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1200ms var(--ease-out), visibility 0s;
+}
+
+.player svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.player svg .fill { fill: currentColor; stroke: none; }
+.player svg .soft { fill: currentColor; fill-opacity: 0.16; }
+
+.player button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.player button:focus,
+.player input:focus {
+  outline: none;
+}
+
+:root:not([data-input="pointer"]) .player button:focus-visible {
+  outline: 1.5px solid rgb(47 42 38 / 0.5);
+  outline-offset: 2px;
+}
+
+/* The collapsed pill. */
+.player__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: min(17rem, 62vw); /* long titles end in "…" */
+  height: 2.6rem;
+  padding: 0 0.7rem 0 0.8rem;
+  border: 1px solid var(--player-line);
+  border-radius: 999px;
+  background: rgb(243 239 233 / 0.86);
+  color: var(--color-ink-soft);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.08), 0 8px 20px -12px rgb(var(--shadow-rgb) / 0.4);
+  transition:
+    color 200ms ease, border-color 200ms ease, background-color 200ms ease,
+    box-shadow 200ms ease, transform 200ms var(--ease-out);
+}
+
+.player__toggle:hover,
+.player__toggle:focus-visible,
+.player.is-open .player__toggle {
+  color: var(--color-ink);
+  border-color: rgb(168 130 62 / 0.45);
+  background: rgb(246 242 235 / 0.96);
+}
+
+@media (hover: hover) {
+  .player__toggle:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.1), 0 10px 22px -12px rgb(var(--shadow-rgb) / 0.5);
+  }
+}
+
+:root:not([data-input="pointer"]) .player .player__toggle:focus-visible {
+  outline: 1.5px solid rgb(168 130 62 / 0.75);
+  outline-offset: 3px;
+}
+
+/* A small chevron: the pill opens upwards. */
+.player__chevron {
+  display: grid;
+  flex: none;
+  margin-left: -0.1rem;
+  color: var(--color-ink-soft);
+  opacity: 0.7;
+  transition: transform 260ms var(--ease-out), opacity 200ms ease;
+}
+
+.player .player__chevron svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  stroke-width: 1.6;
+}
+
+.player__toggle:hover .player__chevron,
+.player.is-open .player__chevron {
+  opacity: 1;
+}
+
+.player.is-open .player__chevron {
+  transform: rotate(180deg);
+}
+
+.player__toggle-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--gold);
+}
+
+.player__toggle-icon > * {
+  grid-area: 1 / 1;
+}
+
+.player__toggle-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 0.2em; /* room for italic descenders */
+}
+
+/* While music plays, the note becomes three softly moving bars. */
+.player__bars {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.95rem;
+}
+
+.player__bars i {
+  width: 2.5px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: player-bar 1.3s ease-in-out infinite alternate;
+}
+
+.player__bars i:nth-child(2) { animation-delay: -0.45s; animation-duration: 1.1s; }
+.player__bars i:nth-child(3) { animation-delay: -0.9s; animation-duration: 1.5s; }
+
+.player.is-playing .player__bars { display: inline-flex; }
+.player.is-playing .player__toggle-icon svg { visibility: hidden; }
+
+@keyframes player-bar {
+  from { transform: scaleY(0.3); }
+  to   { transform: scaleY(1); }
+}
+
+/* The panel. */
+.player__panel {
+  width: min(19.5rem, calc(100vw - 1.25rem));
+  max-height: min(34rem, calc(100vh - 5.5rem));
+  max-height: min(34rem, calc(100svh - 5.5rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.05rem 1.1rem 0.75rem;
+  border: 1px solid var(--player-line);
+  border-radius: 6px;
+  background: var(--color-paper);
+  box-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.1),
+    0 16px 36px -16px rgb(var(--shadow-rgb) / 0.5),
+    inset 0 0 0 4px var(--color-paper),
+    inset 0 0 0 5px rgb(168 130 62 / 0.16);
+  transform-origin: bottom right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity 240ms ease,
+    transform 320ms var(--ease-out),
+    visibility 0s linear 320ms;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(122 98 74 / 0.3) transparent;
+}
+
+.player.is-open .player__panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 240ms ease, transform 320ms var(--ease-out), visibility 0s;
+}
+
+.player__eyebrow {
+  margin: 0 0 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.player__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.15;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.player__meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--color-ink-soft);
+}
+
+.player__progress {
+  margin-top: 0.8rem;
+}
+
+.player__times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.05rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-soft);
+}
+
+/* Sliders: a thin line, filled in gold up to the handle. */
+.player__range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.3rem;
+  margin: 0;
+  background: transparent;
+  color: var(--gold);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.player__range:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.player__range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, currentColor var(--fill, 0%), rgb(122 98 74 / 0.2) var(--fill, 0%));
+}
+
+.player__range::-moz-range-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, currentColor var(--fill, 0%), rgb(122 98 74 / 0.2) var(--fill, 0%));
+}
+
+.player__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  margin-top: -4.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold-ink);
+}
+
+.player__range::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold-ink);
+}
+
+:root:not([data-input="pointer"]) .player__range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 4.5px rgb(47 42 38 / 0.5);
+}
+
+:root:not([data-input="pointer"]) .player__range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 4.5px rgb(47 42 38 / 0.5);
+}
+
+.player__controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.4rem -0.35rem 0.35rem;
+}
+
+.player__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;   /* a comfortable target for a finger */
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+}
+
+.player__button:hover {
+  color: var(--color-ink);
+  background: rgb(122 98 74 / 0.08);
+}
+
+.player__button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.player__play {
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(168 130 62 / 0.5);
+  color: var(--color-ink);
+}
+
+.player__play svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.player__shuffle[aria-pressed="true"] {
+  color: var(--gold-ink);
+}
+
+.player__shuffle[aria-pressed="true"]::after {
+  content: '';
+  position: absolute;
+  bottom: 0.35rem;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin-left: -1.5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.player__shuffle[aria-pressed="false"],
+.player__mute[aria-pressed="true"] {
+  opacity: 0.6;
+}
+
+.player__volume {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.player__volume-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.player__volume-value {
+  flex: none;
+  min-width: 2.9em;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-ink-soft);
+}
+
+.player__list {
+  margin: 0.7rem -0.35rem 0;
+  padding: 0.55rem 0 0;
+  border-top: 1px solid var(--player-line);
+  list-style: none;
+}
+
+.player__track {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.player__track:hover:not(:disabled) {
+  background: rgb(122 98 74 / 0.07);
+}
+
+.player__track-marker {
+  display: grid;
+  align-items: center;
+}
+
+.player__track-marker > * {
+  grid-area: 1 / 1;
+}
+
+.player__track-number {
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-soft);
+}
+
+.player__track-artist {
+  grid-column: 2;
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+}
+
+/* The current track: a faint warm wash, and a small equalizer in place of
+   its number that moves while the music plays (and rests when paused). */
+.player__track[aria-current="true"] {
+  background: rgb(214 180 110 / 0.14);
+}
+
+.player__track[aria-current="true"]:hover {
+  background: rgb(214 180 110 / 0.2);
+}
+
+.player__track[aria-current="true"] .player__track-title {
+  font-style: italic;
+  color: var(--gold-ink);
+}
+
+.player__track-eq {
+  display: none;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 0.7rem;
+  color: var(--gold);
+}
+
+.player__track-eq i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(0.55);
+  animation: player-bar 1.2s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.player__track-eq i:nth-child(1) { transform: scaleY(0.45); }
+.player__track-eq i:nth-child(2) { animation-delay: -0.5s; animation-duration: 1s; transform: scaleY(0.9); }
+.player__track-eq i:nth-child(3) { animation-delay: -0.8s; animation-duration: 1.4s; transform: scaleY(0.65); }
+
+.player.is-playing .player__track-eq i {
+  animation-play-state: running;
+}
+
+.player__track[aria-current="true"] .player__track-eq {
+  display: inline-flex;
+}
+
+.player__track[aria-current="true"] .player__track-number {
+  visibility: hidden;
+}
+
+.player__track:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Phones: just the icon (and the chevron) when collapsed. */
+@media (max-width: 640px) {
+  .player__toggle {
+    gap: 0.35rem;
+    padding: 0 0.6rem 0 0.75rem;
+  }
+  .player__toggle-text {
+    display: none;
+  }
+}
+
+/* Short screens (phones held sideways) scroll; keep the last line of text
+   clear of the music player. */
+@media (max-height: 520px) {
+  :root {
+    --screen-pad-bottom: 3.5rem;
+  }
+}
+
+
+/* 10. Debug mode (?debug=true)
+   ========================================================================== */
+
+.is-debug .stage {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.is-debug .hitbox {
+  fill: var(--debug-color);
+  fill-opacity: 0.3;
+  stroke: var(--debug-color);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.is-debug .hitbox:hover {
+  fill-opacity: 0.45;
+}
+
+.debug-labels text {
+  font: 600 46px/1 system-ui, sans-serif;
+  fill: #fff;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 8px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.debug-panel {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font: 12px/1.45 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #fff;
+  background: rgb(20 20 20 / 0.82);
+  pointer-events: none;
+}
+
+.debug-panel small {
+  opacity: 0.7;
+}
+
+
+/* 11. Reduced motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-hover: 1ms;
+    --duration-letter: 1ms;
+  }
+
+  .screen {
+    animation: none;
+  }
+
+  .letter__paper {
+    transform: none;
+  }
+
+  /* Introduction: plain fades only, no drifting, blurring or breathing. */
+  .intro {
+    --intro-exit-delay: 100ms;
+    --intro-exit-fade: 450ms;
+  }
+
+  .intro__light {
+    animation: none;
+  }
+
+  .intro.is-shown .intro__line,
+  .intro.is-shown .intro__dedication,
+  .intro.is-shown .intro__prompt {
+    animation: intro-fade 500ms ease both;
+  }
+
+  .intro.is-leaving .intro__content {
+    transform: none;
+    filter: none;
+  }
+
+  .screen--gathering[data-arrival="intro"] > * {
+    animation: none;
+  }
+
+  .gathering__final,
+  .envelope,
+  .envelope:hover,
+  .final-envelope:hover .final-envelope__icon {
+    transform: none;
+  }
+
+  body::before,
+  .player__bars i,
+  .player__track-eq i {
+    animation: none;
+  }
+
+  .player__panel,
+  .player__toggle:hover {
+    transform: none;
+  }
+
+  .player__chevron {
+    transition: none;
+  }
+}

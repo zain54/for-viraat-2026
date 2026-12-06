@@ -1,0 +1,16 @@
+# Kept out of the public repository: editor and system files, tools, logs,
+# anything private. The website itself needs only index.html, css/, js/,
+# assets/ and .nojekyll.
+.claude/
+.vscode/
+.idea/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+*.local
+*.tmp
+*.bak

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The browser tab, and what a shared link shows (link previews read only
+       this file, never the JavaScript, so these are all written out here). -->
+  <title>For Viraat — From all of us</title>
+  <meta name="description" content="A little something from all of us.">
+  <!-- Browser toolbar colour; each screen sets its own (data-theme-color). -->
+  <meta name="theme-color" content="#0e0c0b">
+  <!-- The page must match the artwork's light background, so opt out of
+       automatic dark modes (Chrome/Edge "auto dark", the Dark Reader extension). -->
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <!-- Asks search engines not to list the site. It does not make it private:
+       anyone with the link can still open it. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+
+  <!-- Link previews (Open Graph): WhatsApp, iMessage, Discord, Slack, …
+       og:image is the picture. By default it's a dark card ("For Viraat" and
+       a sprig of blue-moon weed), so the illustration stays a surprise. To use
+       another, put a 1200 × 630 JPEG or PNG (under 300 KB) in assets/ and
+       change og:image and twitter:image (keep the full address: most apps
+       need it), og:image:width/height and og:image:alt. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="For Viraat">
+  <meta property="og:description" content="A little something from all of us.">
+  <meta property="og:image" content="https://zain54.github.io/for-viraat/assets/social-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="For Viraat, in candle-lit lettering on a dark background, above three small blue flowers.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="For Viraat">
+  <meta name="twitter:description" content="A little something from all of us.">
+  <meta name="twitter:image" content="https://zain54.github.io/for-viraat/assets/social-preview.jpg">
+
+  <!-- Tab icon: a sprig of blue-moon weed. The PNG is for iPhones and iPads
+       (home screen, share sheet). -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <!-- Typefaces: Cormorant Garamond for headings, EB Garamond for letters. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+
+  <link rel="preload" as="image" href="assets/1343297.webp" type="image/webp">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+  <!-- Without JavaScript: skip the introduction and show the picture. -->
+  <noscript>
+    <style>
+      .intro { display: none !important; }
+      .screen--gathering[hidden] { display: flex !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+  <main id="app">
+
+    <!--
+      Each screen is a <section data-screen="…">, registered in js/main.js.
+      Only one shows at a time.
+
+      SCREEN: "intro", the dark "click to open…" card shown first.
+      .intro__backdrop holds the background (dark colour, soft light, grain);
+      swap its contents or styles for an illustration or animation later.
+      Texts come from INTRO_TEXT in js/messages.js.
+    -->
+    <section class="intro" data-screen="intro" data-theme-color="#0e0c0b" aria-label="Introduction">
+      <div class="intro__backdrop" aria-hidden="true">
+        <div class="intro__light"></div>
+      </div>
+      <div class="intro__content">
+        <p class="intro__line" data-intro-line>A little something from all of us.</p>
+        <p class="intro__dedication" data-intro-dedication>For Viraat</p>
+        <button class="intro__prompt" type="button" data-intro-open data-intro-prompt>
+          <span class="only-pointer">click to open...</span>
+          <span class="only-touch">tap to open...</span>
+        </button>
+      </div>
+    </section>
+
+    <!--
+      SCREEN: "gathering", the four characters raising their mugs.
+      Hidden until the introduction is opened.
+    -->
+    <section class="screen screen--gathering" data-screen="gathering" data-theme-color="#dedad5" aria-labelledby="gathering-title" hidden>
+      <header class="gathering__header">
+        <h1 class="gathering__title" id="gathering-title" tabindex="-1">
+          Happy Birthday, <span data-birthday-name>Viraat</span>
+        </h1>
+        <!-- A small ornament under the heading (AMBIENT.ornaments). It sits
+             in the gap below, so it takes no room from the picture. -->
+        <svg class="gathering__divider ornament" viewBox="0 0 160 14" aria-hidden="true" focusable="false">
+          <path d="M4 7h58M98 7h58" />
+          <path d="M71 7c3-3.4 6-5 9-5s6 1.6 9 5c-3 3.4-6 5-9 5s-6-1.6-9-5z" />
+          <circle cx="80" cy="7" r="1.5" />
+          <circle cx="66" cy="7" r="1" />
+          <circle cx="94" cy="7" r="1" />
+        </svg>
+      </header>
+
+      <!-- Faint flourishes in the corners of wide screens (AMBIENT.ornaments):
+           both upper corners and the lower left (the music player has the
+           lower right). The same drawing, mirrored. -->
+      <div class="flourishes ornament" aria-hidden="true">
+        <svg class="flourish flourish--left" viewBox="0 0 170 170" focusable="false">
+          <path d="M10 10h86c15 0 22 7 22 16 0 7-5 11-11 11-5 0-8-4-6-8" />
+          <path d="M10 10v86c0 15 7 22 16 22 7 0 11-5 11-11 0-5-4-8-8-6" />
+          <path d="M10 10c20 20 34 25 50 22 9-2 13-9 9-14-3-4-10-2-10 3" />
+          <path d="M28 10c6 8 6 15 1 20M10 28c8 6 15 6 20 1" />
+          <circle cx="131" cy="26" r="1.6" />
+          <circle cx="26" cy="131" r="1.6" />
+          <circle cx="143" cy="26" r="1" />
+          <circle cx="26" cy="143" r="1" />
+        </svg>
+        <svg class="flourish flourish--right" viewBox="0 0 170 170" focusable="false">
+          <path d="M10 10h86c15 0 22 7 22 16 0 7-5 11-11 11-5 0-8-4-6-8" />
+          <path d="M10 10v86c0 15 7 22 16 22 7 0 11-5 11-11 0-5-4-8-8-6" />
+          <path d="M10 10c20 20 34 25 50 22 9-2 13-9 9-14-3-4-10-2-10 3" />
+          <path d="M28 10c6 8 6 15 1 20M10 28c8 6 15 6 20 1" />
+          <circle cx="131" cy="26" r="1.6" />
+          <circle cx="26" cy="131" r="1.6" />
+          <circle cx="143" cy="26" r="1" />
+          <circle cx="26" cy="143" r="1" />
+        </svg>
+        <svg class="flourish flourish--bottom-left" viewBox="0 0 170 170" focusable="false">
+          <path d="M10 10h86c15 0 22 7 22 16 0 7-5 11-11 11-5 0-8-4-6-8" />
+          <path d="M10 10v86c0 15 7 22 16 22 7 0 11-5 11-11 0-5-4-8-8-6" />
+          <path d="M10 10c20 20 34 25 50 22 9-2 13-9 9-14-3-4-10-2-10 3" />
+          <path d="M28 10c6 8 6 15 1 20M10 28c8 6 15 6 20 1" />
+          <circle cx="131" cy="26" r="1.6" />
+          <circle cx="26" cy="131" r="1.6" />
+          <circle cx="143" cy="26" r="1" />
+          <circle cx="26" cy="143" r="1" />
+        </svg>
+      </div>
+
+      <!--
+        The artwork, with an SVG overlay that holds the clickable characters.
+        The SVG is built by js/components/character-overlay.js from the
+        shapes in js/characters.js, using the image's own pixel coordinates
+        (viewBox), so the shapes line up at every size. .stage-wrap carries
+        the soft warm glow around the picture.
+      -->
+      <div class="stage-wrap">
+        <figure class="stage" data-stage>
+          <img class="stage__art"
+               src="assets/1343297.webp"
+               width="2493" height="1564"
+               alt="Fern, Himmel, Frieren and Stark from Frieren: Beyond Journey’s End, raising wooden mugs together in a toast."
+               decoding="async"
+               draggable="false">
+          <svg class="stage__overlay" data-overlay
+               viewBox="0 0 2493 1564" preserveAspectRatio="none"
+               role="group" aria-label="The four characters. Choose one to read their letter."></svg>
+        </figure>
+      </div>
+
+      <!-- One envelope per letter, named after its character; opened ones
+           show open. Built by js/components/envelopes.js. -->
+      <ul class="envelopes" data-envelopes role="list" aria-label="Your letters"></ul>
+
+      <!-- The hint. Once all four letters have been read, the gold envelope
+           of the final letter (FINAL_LETTER in js/messages.js) takes its
+           place, without moving anything. -->
+      <footer class="gathering__hint" data-hint>
+        <div class="gathering__prompt">
+          <p class="gathering__lede">Each of us has something to say to you.</p>
+          <p class="gathering__instruction">
+            <span class="only-pointer">Click on any of us to open our letter.</span>
+            <span class="only-touch">Tap on any of us to open our letter.</span>
+          </p>
+        </div>
+        <div class="gathering__final">
+          <button class="final-envelope" type="button" data-final-envelope aria-haspopup="dialog">
+            <svg class="final-envelope__icon" viewBox="0 0 40 30" aria-hidden="true" focusable="false">
+              <rect class="final-envelope__body" x="1.5" y="3.5" width="37" height="25" rx="1.6"/>
+              <path class="final-envelope__flap" d="M2.4 4.6 20 18.2 37.6 4.6"/>
+              <circle class="final-envelope__seal" cx="20" cy="17.6" r="4.6"/>
+              <path class="final-envelope__mark" d="M20 14.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>
+            </svg>
+            <span class="final-envelope__label" data-final-label>One last letter, from all of us</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+  </main>
+
+  <!--
+    The letter shown when a character is chosen. js/components/letter.js
+    fills it in. Uses the native <dialog> element for focus trapping and
+    Escape handling.
+  -->
+  <dialog class="letter" data-letter aria-labelledby="letter-title">
+    <div class="letter__frame">
+      <article class="letter__paper">
+        <button class="letter__close" type="button" data-letter-close aria-label="Close letter">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+        <div class="letter__scroll" data-letter-scroll tabindex="-1">
+          <header class="letter__header">
+            <p class="letter__character" data-letter-address></p>
+            <h2 class="letter__title" id="letter-title">
+              <span class="letter__from" data-letter-lead>from</span>
+              <span data-letter-name></span>
+            </h2>
+            <!-- Final letter only: a small gold flourish under the heading. -->
+            <svg class="letter__flourish" viewBox="0 0 120 12" aria-hidden="true" focusable="false">
+              <path d="M2 6h44M74 6h44" />
+              <path d="M52 6c2.5-3.2 5-4.6 8-4.6s5.5 1.4 8 4.6c-2.5 3.2-5 4.6-8 4.6s-5.5-1.4-8-4.6z" />
+              <circle cx="60" cy="6" r="1.4" />
+              <circle cx="48.5" cy="6" r="0.9" />
+              <circle cx="71.5" cy="6" r="0.9" />
+            </svg>
+          </header>
+          <div class="letter__body" data-letter-body></div>
+          <!-- Final letter only: a wax seal at the end. -->
+          <div class="letter__seal" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false">
+              <path class="letter__seal-wax" d="M23.15 4.35c3 0 4.4 2.3 7 3.2 2.7.9 5.3-.1 7.4 1.8 2.1 2 1.4 4.6 2.5 7.2 1 2.5 3.6 3.6 3.6 6.6s-2.3 4.4-3.2 7c-.9 2.7.1 5.3-1.8 7.4-2 2.1-4.6 1.4-7.2 2.5-2.5 1-3.6 3.6-6.6 3.6s-4.4-2.3-7-3.2c-2.7-.9-5.3.1-7.4-1.8-2.1-2-1.4-4.6-2.5-7.2-1-2.5-3.6-3.6-3.6-6.6s2.3-4.4 3.2-7c.9-2.7-.1-5.3 1.8-7.4 2-2.1 4.6-1.4 7.2-2.5 2.5-1 3.6-3.6 6.6-3.6z"/>
+              <circle class="letter__seal-ring" cx="24" cy="24" r="13.5"/>
+              <path class="letter__seal-mark" d="M24 15.5l1.9 6.6 6.6 1.9-6.6 1.9-1.9 6.6-1.9-6.6-6.6-1.9 6.6-1.9z"/>
+            </svg>
+          </div>
+        </div>
+      </article>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p class="noscript">This little site needs JavaScript turned on to open the letters.</p>
+  </noscript>
+</body>
+</html>

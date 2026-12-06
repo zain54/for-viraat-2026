@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A sprig of blue-moon weed: one open flower, a stem and a leaf. -->
+  <path d="M16.2 17.5C15.4 22 13 26.2 8.6 29.6" fill="none" stroke="#5f7d5c" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M13.6 24.2c-3.4-.4-6.1-2.4-7.2-5.6 3.6-.3 6.4 1.6 7.2 5.6z" fill="#7d9a76"/>
+  <g fill="#7f9dc4" stroke="#56769e" stroke-width=".8">
+    <ellipse cx="17" cy="6.6" rx="3.9" ry="5"/>
+    <ellipse cx="17" cy="6.6" rx="3.9" ry="5" transform="rotate(72 17 12)"/>
+    <ellipse cx="17" cy="6.6" rx="3.9" ry="5" transform="rotate(144 17 12)"/>
+    <ellipse cx="17" cy="6.6" rx="3.9" ry="5" transform="rotate(216 17 12)"/>
+    <ellipse cx="17" cy="6.6" rx="3.9" ry="5" transform="rotate(288 17 12)"/>
+  </g>
+  <circle cx="17" cy="12" r="2.6" fill="#e8e3cf"/>
+  <circle cx="17" cy="12" r="1.1" fill="#c9a96a"/>
+</svg>
