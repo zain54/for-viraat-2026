@@ -140,15 +140,19 @@ export const MESSAGES = [
   {
     characterId: 'stark',
     characterName: 'Stark',
-    friendName: 'Friend Four',
+    friendName: 'Danz',
     message: `
-      Hey Viraat,
+      Happy Birthday Viraat,
 
-      This is the fourth placeholder letter. It's short, and that's fine too.
+      I wish you all the very best,
+      Happy 21st
 
-      Happy birthday, man.
+      I hope all is well with you when it comes to life, general mood temperament and personal relationships (both offline and online). You're a very creative, funny, wise and understanding person. I hope you continue this and I hope more people notice your positive traits.
 
-      Friend Four
+      I'm grateful to have stumbled onto forum games in 2024 and to have met many nice people such as yourself.
+
+      Once again, I wish you all the very best and I hope you have a great day.
+      Danz
     `,
   },
 ];

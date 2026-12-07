@@ -95,7 +95,7 @@ all it takes. From this folder:
 git status                  # see what changed
 git diff                    # read the changes through
 git add js/messages.js      # stage only the files you mean to publish
-git commit -m "Add Stark's letter"
+git commit -m "Describe the change"
 git pull --rebase           # bring in anything changed on GitHub first
 git push
 ```
@@ -106,26 +106,14 @@ to pass it on. Nothing else is needed, no version numbers or clearing caches:
 visitors get the new version the next time they open or reload the site
 ([how this works](docs/DEVELOPMENT.md#updates-and-caching)).
 
-**For the birthday itself:** once every letter is in, change one line in
-`js/settings.js`:
+**The final release:** all four letters are in, and `PROGRESS_VERSION` in
+`js/settings.js` is `'final'`. Anyone who explored the preview starts afresh
+on their first visit after this release: letters unread, the first-visit
+introduction, nothing unlocked. Their volume, mute and shuffle settings are
+kept. Open the site once with `?resetprogress` to see it as Viraat will.
 
-```js
-export const PROGRESS_VERSION = 'preview-1';   // → 'final'
-```
-
-Then publish it like any other update:
-
-```bash
-git add js/settings.js
-git commit -m "Final release"
-git pull --rebase
-git push
-```
-
-Everyone who explored the preview then starts afresh on their next visit:
-letters unread, the first-visit introduction, nothing unlocked. Their volume,
-mute and shuffle settings are kept. Open the site once with `?resetprogress` to
-see it as Viraat will.
+Leave `PROGRESS_VERSION` as it is from now on: changing it again would reset
+everyone's progress, Viraat's included.
 
 ## Documentation
 

@@ -16,7 +16,7 @@
  * volume, mute and shuffle settings are kept. An ordinary refresh never
  * resets anything; only a new value here does.
  */
-export const PROGRESS_VERSION = 'preview-1';
+export const PROGRESS_VERSION = 'final';
 
 /**
  * The name this site saves its progress and music settings under, in the
