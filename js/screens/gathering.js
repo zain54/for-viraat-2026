@@ -19,7 +19,8 @@ import { runCelebration } from '../celebration.js';
 import { emit, on } from '../events.js';
 
 // How long the arrival from the introduction takes (matches css/styles.css,
-// "Arrival from the introduction"); after it, the animation styles are removed.
+// "Arrival from the introduction"); after it, data-arrival becomes "done",
+// which ends the parts' animations without restarting the screen's fade-in.
 const ARRIVAL_MS = 2200;
 const FINAL_ID = 'all';
 const FINAL_ACCENT = '#a8823e'; // subdued gold
@@ -225,6 +226,6 @@ export function enter(section, { from } = {}) {
   window.setTimeout(() => startPendingCelebration?.(), afterArrival);
   if (from !== 'intro') return;
   section.dataset.arrival = 'intro';
-  window.setTimeout(() => delete section.dataset.arrival, ARRIVAL_MS);
+  window.setTimeout(() => { section.dataset.arrival = 'done'; }, ARRIVAL_MS);
   section.querySelector('.gathering__title')?.focus({ preventScroll: true });
 }

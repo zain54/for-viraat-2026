@@ -1041,8 +1041,10 @@ html.has-letter-open {
 
 /* Arrival from the introduction: the main screen is shown underneath the
    fading dark, and its parts appear one after another (timed from the
-   click; js/screens/gathering.js removes data-arrival afterwards). */
-.screen--gathering[data-arrival="intro"] {
+   click). Afterwards js/screens/gathering.js sets data-arrival="done": the
+   parts' animations end, and the screen's own fade-in (.screen) stays off,
+   as starting it then would fade the whole page out and in again. */
+.screen--gathering[data-arrival] {
   animation: none;
 }
 
@@ -1858,7 +1860,10 @@ html::after {
     filter: none;
   }
 
-  .screen--gathering[data-arrival="intro"] > * {
+  /* The heading is named too: its own arrival rule above is more specific
+     than "> *", and would otherwise fade it out and in again. */
+  .screen--gathering[data-arrival="intro"] > *,
+  .screen--gathering[data-arrival="intro"] > .gathering__header {
     animation: none;
   }
 
