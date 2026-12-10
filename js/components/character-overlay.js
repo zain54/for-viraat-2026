@@ -17,7 +17,9 @@
  *
  * The SVG uses the image's own pixel coordinates (its viewBox), so the shapes
  * from js/characters.js, and the highlights, line up with the artwork at
- * every size.
+ * every size. The hitbox and focus ring use a character's `regions`; the
+ * highlight is painted from their exact outline, `highlight`, when they
+ * have one.
  *
  * This module decides when a character is lit (hovered with a mouse or pen,
  * focused with the keyboard, their letter is open, or their envelope below
@@ -104,7 +106,15 @@ export function createCharacterOverlay({ svg, image, artwork, characters, labelF
     group.append(hitbox, focusRing);
     svg.append(group);
 
-    const entry = { id: character.id, d, hitbox, highlight: null, hovered: false, focused: false };
+    const entry = {
+      id: character.id,
+      d,
+      highlightPath: character.highlight ? regionsToPath(character.highlight) : d,
+      hitbox,
+      highlight: null,
+      hovered: false,
+      focused: false,
+    };
     entries.set(character.id, entry);
 
     // Hover: real pointers only, so a tap doesn't leave a character lit.
@@ -149,7 +159,7 @@ export function createCharacterOverlay({ svg, image, artwork, characters, labelF
     image,
     artwork,
     characters,
-    pathFor: (id) => entries.get(id).d,
+    pathFor: (id) => entries.get(id).highlightPath,
     onLayer(id, canvas, box) {
       canvas.toBlob((blob) => {
         canvas.width = 0; // free the canvas memory

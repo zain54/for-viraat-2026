@@ -55,6 +55,8 @@ js/messages.js                      names, letters and other text
 js/settings.js                      music, effects, celebration, atmosphere,
                                     storage name and release version
 js/characters.js                    artwork details + clickable regions
+js/highlight-masks.js               each character's exact outline, for
+                                    the hover highlight
 js/main.js                          start-up, screen manager
 js/screens/intro.js                 the dark opening screen
 js/screens/gathering.js             the main screen: characters, envelopes,
@@ -123,6 +125,10 @@ The clickable shapes live in **`js/characters.js`**. Each character has
   regions never overlap. Move a shared point in both characters.
 - A character can have several polygons; Frieren has three (head, mug, and
   body below Stark's arm).
+- The regions are a little generous, so characters are easy to click or
+  tap, but they follow who is in front of whom: Himmel's cape shows between
+  Fern's coat and arm, above the mugs, and behind Frieren's dress, and
+  those parts are his.
 
 To refine a shape, open the site with `?debug=true`, hover the spot (the
 corner panel shows image coordinates and whose region it is), **Alt + click**
@@ -131,14 +137,24 @@ and reload.
 
 **Hover highlights:** after the page loads,
 `js/components/highlight-layers.js` paints one highlight image per
-character from the artwork's pixels inside its regions: a soft warm glow
-around the silhouette, kept to the plain background (`ARTWORK.background`
-in `js/characters.js`), and the character's own pixels slightly brightened,
-feathered where a region boundary crosses clothing. Hovering only fades
+character from the artwork's pixels inside their outline (below): a soft
+warm glow around the silhouette, kept to the plain background
+(`ARTWORK.background` in `js/characters.js`), and the character's own
+pixels slightly brightened, with a feathered edge. Hovering only fades
 that image in and out, and the artwork file is never changed. Tune it with
 `HIGHLIGHT` at the top of that file (`glowNear`, `glowFar` and their
 opacities, `lift`, `saturate`, `feather`). Re-check the highlight after
 moving any points.
+
+**Highlight outlines:** each character's `highlight` in
+`js/characters.js` points to their outline in `js/highlight-masks.js`:
+polygons in the same format and coordinates as `regions`, but traced along
+the artwork's line art, so a highlight lights only that character's visible
+pixels (their mug and hand, not the neighbour's sleeve or cape behind them).
+They're more precise than the clickable regions on purpose. With
+`?debug=true` they're drawn as dashed lines over the regions. If the
+artwork is replaced, remove the `highlight` lines: the highlights then
+follow `regions`.
 
 ## Accessibility
 

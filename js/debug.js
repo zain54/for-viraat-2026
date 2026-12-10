@@ -8,11 +8,15 @@
  * While on:
  *   • every character's region is filled with its own translucent colour
  *     (CHARACTERS[].debugColor) and labelled with the character's name
+ *   • the exact outline their hover highlight is painted from
+ *     (CHARACTERS[].highlight) is drawn as a dashed line in the same colour
  *   • a small panel shows the cursor position in IMAGE coordinates, the same
  *     numbers used in js/characters.js
  *   • Alt + click (Option + click on a Mac) copies that "x,y" point to the
  *     clipboard and logs it to the console, without opening a letter
  */
+
+import { regionsToPath } from './components/character-overlay.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -50,6 +54,19 @@ function labelPointFor(hitbox) {
 
 export function enableDebug({ svg, characters }) {
   document.documentElement.classList.add('is-debug');
+
+  // Each character's highlight outline, dashed, over the regions.
+  const outlines = document.createElementNS(SVG_NS, 'g');
+  outlines.setAttribute('class', 'debug-outlines');
+  outlines.setAttribute('aria-hidden', 'true');
+  for (const character of characters) {
+    if (!character.highlight) continue;
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', regionsToPath(character.highlight));
+    path.style.setProperty('--debug-color', character.debugColor || '#ff00aa');
+    outlines.append(path);
+  }
+  svg.append(outlines);
 
   // A name label inside each character's region.
   const labels = document.createElementNS(SVG_NS, 'g');

@@ -1793,6 +1793,15 @@ html::after {
   fill-opacity: 0.45;
 }
 
+.debug-outlines path {
+  fill: none;
+  stroke: var(--debug-color);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
 .debug-labels text {
   font: 600 46px/1 system-ui, sans-serif;
   fill: #fff;

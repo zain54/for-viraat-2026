@@ -7,7 +7,7 @@
  *
  * Each layer combines two things, both computed from the artwork's pixels:
  *
- *  1. GLOW. The character's silhouette (every pixel inside their region that
+ *  1. GLOW. The character's silhouette (every pixel inside their outline that
  *     differs from the flat background colour) is blurred into a soft warm
  *     halo. The halo is kept only where the artwork is plain background, so
  *     it lights the empty space around the character and never spills onto a
@@ -15,8 +15,11 @@
  *
  *  2. LIFT. The character's own pixels, slightly brighter and richer.
  *     Brightness is multiplied, not added, so the black line art stays crisp.
- *     The region's edge is feathered, so there's no hard line where a region
- *     boundary crosses clothing.
+ *     The outline's edge is feathered, so there's no hard line where it
+ *     crosses clothing.
+ *
+ * The outline is the character's `highlight` (their exact shape in the
+ * artwork, js/highlight-masks.js), or their clickable `regions` without one.
  *
  * The artwork file itself is never modified. Tune the look with HIGHLIGHT.
  */
@@ -219,7 +222,7 @@ function paintCharacter(character, art, path, box) {
  * @param {object} options
  * @param {HTMLImageElement} options.image   the artwork <img> (same origin)
  * @param {object}   options.artwork          ARTWORK from characters.js
- * @param {{ id: string, regions: string[] }[]} options.characters
+ * @param {{ id: string, regions: string[], highlight?: string[] }[]} options.characters
  * @param {(id: string) => string} options.pathFor  SVG path data per character
  * @param {(id: string, canvas: HTMLCanvasElement, box: object) => void} options.onLayer
  */
@@ -237,7 +240,8 @@ export async function paintHighlightLayers({ image, artwork, characters, pathFor
 
   for (const character of characters) {
     await nextIdle();
-    const numbers = character.regions.join(' ').trim().split(/[\s,]+/).map(Number);
+    const outline = character.highlight || character.regions;
+    const numbers = outline.join(' ').trim().split(/[\s,]+/).map(Number);
     const box = boundsOf(numbers, width, height, HIGHLIGHT.glowFar * 3);
     const canvas = paintCharacter(character, art, new Path2D(pathFor(character.id)), box);
     onLayer(character.id, canvas, box);

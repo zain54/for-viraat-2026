@@ -20,7 +20,7 @@ Add these to the address, locally or on the live site:
 |---|---|
 | `?resetprogress` | Forgets this browser's progress (letters, unlocks, "welcome back"), keeps the sound settings, then removes itself from the address so a reload doesn't reset again. |
 | `?skipintro` | Starts on the main page; the music waits for the play button. |
-| `?debug=true` | Starts on the main page and shows each character's clickable region in its own colour with its id. A corner panel shows the cursor's position in artwork pixels; Alt + click (Option + click on a Mac) copies it. |
+| `?debug=true` | Starts on the main page and shows each character's clickable region in its own colour with its id, and the outline their highlight is painted from as a dashed line. A corner panel shows the cursor's position in artwork pixels; Alt + click (Option + click on a Mac) copies it. |
 
 None of them change anything for other visitors. To also clear this site's
 sound settings, see
