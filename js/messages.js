@@ -79,9 +79,16 @@ export const FINAL_LETTER = {
   message: `
     Of all the things that time may take from us, may the memories we've made together be among those that remain.
 
+    It's quite a lovely thing to think that, at one point, we were all strangers to one another, and that through a series of little coincidences and shared interests, we've come to be a part of each other's lives.
+
+    Amidst all the conversations, laughter and seemingly inconsequential moments we've shared, we've found a friendship that we hope to cherish for many years to come.
+
+    We hope this little gift serves as a reminder of how glad we are to have you in our lives, and that wherever life may take us, we'll always find the time to enjoy each other's company.
+
     Here's to another year of laughter, good company, and memories we've yet to make.
 
     Happy birthday, Viraat.
+
     With love, from all of us.
   `,
 };
@@ -142,16 +149,16 @@ export const MESSAGES = [
     characterName: 'Stark',
     friendName: 'Danz',
     message: `
-      Happy Birthday Viraat,
+      Happy birthday, Viraat.
 
-      I wish you all the very best,
-      Happy 21st
+      I wish you all the very best. Happy 21st.
 
-      I hope all is well with you when it comes to life, general mood temperament and personal relationships (both offline and online). You're a very creative, funny, wise and understanding person. I hope you continue this and I hope more people notice your positive traits.
+      I hope life is treating you well, that you're in good spirits, and that your personal relationships (both offline and online) are going well. You're a very creative, funny, wise and understanding person. I hope you continue to nurture those qualities and that more people come to appreciate them.
 
-      I'm grateful to have stumbled onto forum games in 2024 and to have met many nice people such as yourself.
+      I'm grateful to have stumbled onto forum games in 2024 and to have met many wonderful people such as yourself.
 
-      Once again, I wish you all the very best and I hope you have a great day.
+      Once again, I wish you all the very best, and I hope you have a great day.
+
       Danz
     `,
   },

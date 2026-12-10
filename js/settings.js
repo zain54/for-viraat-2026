@@ -72,14 +72,15 @@ export const SOUNDTRACK = {
     },
   ],
   shuffle: true,       // the starting setting (the visitor can change it)
-  volume: 0.3,         // the starting volume, 0–1 (the visitor can change it)
+  volume: 0.5,         // the starting volume, 0–1 (the visitor can change it)
   fadeInMs: 4000,      // fade from silence when the music first starts
   crossfadeMs: 2000,   // overlap between one track and the next
 };
 
 /**
- * Sound effects for the birthday toast. Volumes are 0–1, at the visitor's
- * default music volume; they follow the visitor's volume slider and mute.
+ * Sound effects for the birthday toast. Volumes are 0–1, as heard at a music
+ * volume of 0.3 or more; below that they soften with the visitor's volume
+ * slider, and they follow mute.
  * (magic.mp3 is a naturally quiet recording, hence its higher volume.)
  * All three are downloaded and decoded as soon as the main page shows, so
  * they start exactly on time. A missing file just means that moment is
@@ -147,7 +148,7 @@ export const CELEBRATION = {
   fireworks: { bursts: 5, sparks: 34, spacingMs: 450 },
 
   music: {
-    duckTo: 0.33,          // music level during the toast (share of normal)
+    duckTo: 0.2,           // music level during the toast (share of normal)
     duckMs: 800,           // how gradually it softens (from the dismissal)
     restoreMs: 2000,       // how gently it comes back (from timing.restoreAt)
     maxDuckMs: 8000,       // it is always back by then, whatever happens

@@ -20,7 +20,8 @@
  *     its own fade level × the visitor's volume (0 when muted)
  *       × the duck level × the play/pause fade
  * and each effect's is its configured volume × the visitor's volume
- * relative to the default (0 when muted). All of these glide smoothly.
+ * relative to EFFECTS_SET_AT, at most 1 (0 when muted). All of these glide
+ * smoothly.
  *
  * Where possible the sound runs through the Web Audio API, because that is
  * the only way to set the volume on iPhones and iPads; otherwise the <audio>
@@ -39,6 +40,11 @@ const TICK_MS = 16;
 const QUICK_FADE_MS = 500;    // mute / unmute, play / pause
 const SKIP_FADE_MS = 450;     // next / previous / choosing a track
 const VOLUME_GLIDE_MS = 90;   // dragging the volume slider
+// The music volume the effects' levels in SOUND_EFFECTS were set at. At or
+// above it they play at those levels; below it they soften in proportion.
+// Fixed rather than the default volume, so changing the default never
+// changes how loud the effects are.
+const EFFECTS_SET_AT = 0.3;
 const RESTART_AFTER_S = 3;    // "previous" restarts the track after this
 
 const clamp01 = (value) => Math.min(1, Math.max(0, Number(value) || 0));
@@ -113,7 +119,7 @@ export function createAudio({ soundtrack = {}, effects = {} } = {}) {
   let reported = false;
 
   function effectScale() {
-    return Math.min(1, prefs.volume / defaultVolume);
+    return Math.min(1, prefs.volume / EFFECTS_SET_AT);
   }
 
   /* ---- levels and fades ------------------------------------------------- */

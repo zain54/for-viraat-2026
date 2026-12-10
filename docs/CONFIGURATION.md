@@ -134,7 +134,7 @@ export const SOUNDTRACK = {
     { src: 'assets/audio/From the Heart.mp3', title: 'From the Heart', artist: '', album: '' },
   ],
   shuffle: true,       // the starting setting (the visitor can change it)
-  volume: 0.3,         // the starting volume, 0–1
+  volume: 0.5,         // the starting volume, 0–1
   fadeInMs: 4000,      // fade from silence when the music first starts
   crossfadeMs: 2000,   // overlap between one track and the next
 };
@@ -184,9 +184,10 @@ export const SOUND_EFFECTS = {
 };
 ```
 
-- **Volumes** are 0–1 at the visitor's default music volume, and follow
-  their slider and mute. `magic.mp3` is a quiet recording, hence its higher
-  number.
+- **Volumes** are 0–1, as heard at a music volume of 0.3 or more; below
+  that they soften with the visitor's slider, and they follow mute. They
+  don't depend on the default music volume. `magic.mp3` is a quiet
+  recording, hence its higher number.
 - **Formats:** anything browsers play (MP3, WAV, M4A, OGG). A missing file
   only makes its moment silent.
 - **Timing:** all three are downloaded and decoded as soon as the main page
@@ -230,7 +231,8 @@ Only the waiting is shorter; the sounds always play in full.
 - **No automatic repeats:** it plays by itself only once. If the page is
   closed during it, it plays again on the next visit so the letter is never
   missed; after that, only the gold envelope starts it.
-- **Music:** softened to a third, never restarted, never louder than the
+- **Music:** softened to a fifth (at the default volume, a level that keeps
+  the effects clearly above it), never restarted, never louder than the
   visitor had it, and the softened level is never saved as their volume.
 - **Layering:** while the letter is open, the effects show in front of its
   dimmed background but behind the paper, so they never cover a word.
@@ -255,7 +257,7 @@ export const CELEBRATION = {
   magicParticles: { count: 40, spreadMs: 1400, speed: 1, size: 1 },
   confetti: { count: 110 },        // optionally colors: ['#c9a24f', …]
   fireworks: { bursts: 5, sparks: 34, spacingMs: 450 },
-  music: { duckTo: 0.33, duckMs: 800, restoreMs: 2000, maxDuckMs: 8000 },
+  music: { duckTo: 0.2, duckMs: 800, restoreMs: 2000, maxDuckMs: 8000 },
 };
 ```
 
