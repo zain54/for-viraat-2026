@@ -622,6 +622,10 @@ html.has-letter-open {
    view a little before they reach it instead of running across it. */
 .letter__paper {
   --letter-inset: 16px; /* border's inner edge (10px) + 6px of air */
+  /* The paper's colour just inside the border (top, bottom), for the
+     scrolling part's edges (below) to blend into. */
+  --letter-edge-top: 247 244 239;
+  --letter-edge-bottom: 243 239 232;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -692,7 +696,8 @@ html.has-letter-open {
 }
 
 /* The scrolling part. Long letters scroll here, inside the paper's border,
-   and soft shadows at the top/bottom edges hint that there is more to read.
+   and a faint shadow along the top/bottom edge hints that there is more to
+   read (a thin fade in the paper's own colour covers it at either end).
    It is inset by --letter-inset at the top, bottom and left, and its padding
    is reduced by the same amount, so the paper's size and the text's position
    don't change. On the right it reaches the paper's edge, so a scrollbar
@@ -711,10 +716,10 @@ html.has-letter-open {
   scrollbar-width: thin;
   scrollbar-color: rgb(122 98 74 / 0.35) transparent;
   background:
-    linear-gradient(var(--color-paper) 40%, rgb(246 242 235 / 0)) center top / 100% 2.5rem no-repeat local,
-    linear-gradient(rgb(246 242 235 / 0), var(--color-paper) 60%) center bottom / 100% 2.5rem no-repeat local,
-    radial-gradient(farthest-side at 50% 0, rgb(var(--shadow-rgb) / 0.12), transparent) center top / 100% 0.8rem no-repeat scroll,
-    radial-gradient(farthest-side at 50% 100%, rgb(var(--shadow-rgb) / 0.12), transparent) center bottom / 100% 0.8rem no-repeat scroll;
+    linear-gradient(rgb(var(--letter-edge-top)), rgb(var(--letter-edge-top) / 0)) center top / 100% 8px no-repeat local,
+    linear-gradient(rgb(var(--letter-edge-bottom) / 0), rgb(var(--letter-edge-bottom))) center bottom / 100% 8px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgb(var(--shadow-rgb) / 0.045), transparent) center top / 100% 4px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgb(var(--shadow-rgb) / 0.045), transparent) center bottom / 100% 4px no-repeat scroll;
 }
 
 .letter__header {
@@ -797,6 +802,8 @@ html.has-letter-open {
 
 .letter--collective .letter__paper {
   --letter-inset: 20px; /* inner gold rule's inner edge (14px) + 6px of air */
+  --letter-edge-top: 246 242 236;     /* warmer, with the golden glow */
+  --letter-edge-bottom: 242 237 228;
   box-shadow:
     0 1px 2px rgb(var(--shadow-rgb) / 0.12),
     0 10px 24px -8px rgb(var(--shadow-rgb) / 0.22),
