@@ -617,8 +617,11 @@ html.has-letter-open {
     max(env(safe-area-inset-bottom), clamp(0.75rem, 5vh, 3rem));
 }
 
-/* The sheet of paper. */
+/* The sheet of paper. --letter-inset is where the scrolling part begins,
+   just inside the printed border (::before, below), so words scroll out of
+   view a little before they reach it instead of running across it. */
 .letter__paper {
+  --letter-inset: 16px; /* border's inner edge (10px) + 6px of air */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -688,16 +691,23 @@ html.has-letter-open {
   outline-offset: 2px;
 }
 
-/* The scrolling part. Long letters scroll here, inside the paper, and
-   soft shadows at the top/bottom edges hint that there is more to read. */
+/* The scrolling part. Long letters scroll here, inside the paper's border,
+   and soft shadows at the top/bottom edges hint that there is more to read.
+   It is inset by --letter-inset at the top, bottom and left, and its padding
+   is reduced by the same amount, so the paper's size and the text's position
+   don't change. On the right it reaches the paper's edge, so a scrollbar
+   keeps to the margin outside the border, clear of the close button (the
+   text never comes near that side). */
 .letter__scroll {
+  margin: var(--letter-inset) 0 var(--letter-inset) var(--letter-inset);
   overflow-y: auto;
   overscroll-behavior: contain;
   outline: none;
   padding:
-    clamp(2.5rem, 7vw, 3.75rem)
+    calc(clamp(2.5rem, 7vw, 3.75rem) - var(--letter-inset))
     clamp(1.6rem, 7vw, 4rem)
-    clamp(2.25rem, 6vw, 3.5rem);
+    calc(clamp(2.25rem, 6vw, 3.5rem) - var(--letter-inset))
+    calc(clamp(1.6rem, 7vw, 4rem) - var(--letter-inset));
   scrollbar-width: thin;
   scrollbar-color: rgb(122 98 74 / 0.35) transparent;
   background:
@@ -786,6 +796,7 @@ html.has-letter-open {
 }
 
 .letter--collective .letter__paper {
+  --letter-inset: 20px; /* inner gold rule's inner edge (14px) + 6px of air */
   box-shadow:
     0 1px 2px rgb(var(--shadow-rgb) / 0.12),
     0 10px 24px -8px rgb(var(--shadow-rgb) / 0.22),
