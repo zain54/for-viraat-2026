@@ -22,11 +22,11 @@
  * copy of that layer is shown inside the letter's dimmed overlay, beneath
  * the paper, so the confetti and fireworks stay clear around it.
  *
- * Reopening the final letter from its envelope plays it again with a
- * shorter lead-in (CELEBRATION.replayTiming); the sounds are never cut
- * short. Closing the letter while it is still going (cancel()) fades the
- * effects and sounds out quickly and brings the music back, so a new one
- * can start cleanly.
+ * "Cheers!" beside the gold envelope plays it again with a shorter lead-in
+ * (CELEBRATION.replayTiming) and no letter (no onLetter); the sounds are
+ * never cut short. Closing the letter while the first one is still going
+ * (cancel()) fades the effects and sounds out quickly and brings the music
+ * back.
  *
  * Sounds (paths, volumes) are SOUND_EFFECTS in js/settings.js; they overlap
  * freely. With reduced motion, there is only a soft glow at the mugs (no

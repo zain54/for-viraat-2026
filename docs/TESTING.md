@@ -43,10 +43,11 @@ http://localhost:8000) or on the live site, and try:
    pause, the clink and chime with the glimmer and motes at the mugs,
    confetti and fireworks, then the collective letter with the celebration
    around it. The music softens and returns without restarting.
-5. **Afterwards:** close it and open the gold envelope: the celebration
-   plays again, sooner (letter at about 1.2 s). Click it repeatedly: still
-   one. Close the letter mid-celebration and reopen: a clean, fresh one.
-   Reload: nothing plays by itself.
+5. **Afterwards:** close it. The gold envelope and Cheers! are side by
+   side beneath the picture. The envelope opens the letter, every time,
+   with no celebration. Cheers! plays the celebration again, sooner
+   (fireworks at about 0.8 s), and no letter opens. Press it repeatedly:
+   still one. Reload: nothing plays by itself; both are still there.
 6. **Interrupted:** with `?resetprogress`, read all four and reload during
    the celebration. On return it plays again and the letter opens.
 7. **Sound:** mute before the fourth letter (the celebration stays silent),

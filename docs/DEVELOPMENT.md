@@ -108,7 +108,7 @@ on('final-letter:revealed', () => { /* … */ });
 | `screen:enter` | a screen is shown | `{ name, from }` |
 | `letter:open`, `letter:close` | a letter opens or closes | `{ characterId }` (`'all'` for the collective letter) |
 | `letters:all-read` | once, as the first celebration begins | `{ read }` |
-| `final-letter:revealed` | once, when the collective letter is first shown | |
+| `final-letter:revealed` | once, when the collective letter is first shown (with the gold envelope and Cheers!) | |
 
 Each character's hover layer is a `.character` group in the SVG overlay,
 styled in section "5. Characters", if richer hover effects are wanted.
@@ -165,7 +165,9 @@ follow `regions`.
   say whether they've been read.
 - Letters keep focus inside (the native dialog), close with Escape, and
   return focus to what opened them; after the first celebration, to the
-  gold envelope. Long letters scroll inside the paper.
+  gold envelope. Cheers! is a button too (Enter or Space); while its toast
+  plays it is marked unavailable but keeps focus. Long letters scroll
+  inside the paper.
 - The music player's controls are labelled buttons and sliders, usable with
   the keyboard and touch, with finger-sized targets.
 - With reduced motion, the motes, drifting light, breathing prompt and

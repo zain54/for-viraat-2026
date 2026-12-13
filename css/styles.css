@@ -70,7 +70,8 @@
   --envelope-paper: #e8e4df;
   --envelope-name: #655c54;     /* 4.7:1 on the page */
 
-  /* The final letter's gold envelope, which takes the hint's place. */
+  /* The final letter's gold envelope and "Cheers!", side by side, which
+     take the hint's place. */
   --final-envelope-height: 3.4rem;
   --gold: #a8823e;
   --gold-ink: #8a6a2e;
@@ -391,19 +392,21 @@ html.has-letter-open {
 }
 
 .envelope:focus,
-.final-envelope:focus {
+.final-envelope:focus,
+.cheers:focus {
   outline: none;
 }
 
 :root:not([data-input="pointer"]) .envelope:focus-visible,
-:root:not([data-input="pointer"]) .final-envelope:focus-visible {
+:root:not([data-input="pointer"]) .final-envelope:focus-visible,
+:root:not([data-input="pointer"]) .cheers:focus-visible {
   outline: 1.5px solid rgb(47 42 38 / 0.5);
   outline-offset: 4px;
 }
 
 /* The hint and the final letter's envelope occupy the same spot; once the
    final letter has been revealed (.is-complete), the hint fades away and the
-   gold envelope fades in, without moving anything. */
+   gold envelope and "Cheers!" fade in, without moving anything. */
 .gathering__hint {
   display: grid;
   align-items: center;
@@ -418,7 +421,14 @@ html.has-letter-open {
   transition: opacity 700ms var(--ease-out), visibility 0s linear 700ms;
 }
 
+/* The gold envelope and "Cheers!": two equal columns (as wide as the wider
+   of the two), so the pair sits evenly either side of the page's centre. */
 .gathering__final {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: start;
+  column-gap: clamp(0.25rem, 2vw, 1rem);
   opacity: 0;
   visibility: hidden;
   transform: translateY(5px);
@@ -444,9 +454,9 @@ html.has-letter-open {
   transition: none !important;
 }
 
-/* "One last letter, from all of us": larger, in subdued gold, sealed. */
+/* "One last letter": larger, in subdued gold, sealed. */
 .final-envelope {
-  display: inline-grid;
+  display: grid;
   justify-items: center;
   row-gap: 0.3rem;
   padding: 0.15rem 0.75rem;
@@ -492,6 +502,72 @@ html.has-letter-open {
     filter: drop-shadow(0 0 6px rgb(214 172 92 / 0.5));
   }
   .final-envelope:hover .final-envelope__label {
+    color: #6e531f;
+  }
+}
+
+/* "Cheers!" beside it: the toast again. The same gold, icon size and label
+   as the envelope, so the two read as a pair. */
+.cheers {
+  display: grid;
+  justify-items: center;
+  row-gap: 0.3rem;
+  padding: 0.15rem 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: opacity 400ms ease;
+}
+
+.cheers[hidden] {
+  display: none;
+}
+
+/* While the toast is playing (pressing again does nothing). */
+.cheers[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.cheers__icon {
+  width: 2.5rem;
+  height: auto;
+  overflow: visible;
+  fill: var(--gold-soft);
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: transform 400ms var(--ease-out), filter 400ms ease;
+}
+
+.cheers__handle,
+.cheers__hoop,
+.cheers__spark { fill: none; }
+.cheers__hoop { stroke-width: 0.9; }
+.cheers__foam { fill: #fbf6ea; }
+
+.cheers__label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  color: var(--gold-ink);
+  transition: color 300ms ease;
+}
+
+@media (hover: hover) {
+  .cheers:not([aria-disabled="true"]):hover .cheers__icon {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 0 6px rgb(214 172 92 / 0.5));
+  }
+  .cheers:not([aria-disabled="true"]):hover .cheers__label {
     color: #6e531f;
   }
 }
@@ -1897,7 +1973,8 @@ html::after {
   .gathering__final,
   .envelope,
   .envelope:hover,
-  .final-envelope:hover .final-envelope__icon {
+  .final-envelope:hover .final-envelope__icon,
+  .cheers:hover .cheers__icon {
     transform: none;
   }
 

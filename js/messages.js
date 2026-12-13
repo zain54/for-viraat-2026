@@ -73,7 +73,7 @@ export const LETTER_ADDRESS = 'For Viraat';
  */
 export const FINAL_LETTER = {
   title: 'From all of us',
-  envelopeLabel: 'One last letter, from all of us',
+  envelopeLabel: 'One last letter',
   align: 'center',
   italicOpening: true,
   message: `

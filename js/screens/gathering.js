@@ -8,9 +8,10 @@
  * ever name the character, so Viraat can guess first.
  *
  * Once all four have been read, the birthday toast plays (js/celebration.js)
- * and the final letter, from everyone, opens by itself. After that it lives
- * in the gold envelope that takes the hint's place; opening it plays the
- * toast again, with a shorter lead-in.
+ * and the final letter, from everyone, opens by itself. After that, two
+ * things take the hint's place: the gold envelope, which simply opens the
+ * final letter, and "Cheers!", which plays the toast again (with a shorter
+ * lead-in, and no letter at the end).
  */
 
 import { createCharacterOverlay } from '../components/character-overlay.js';
@@ -39,6 +40,7 @@ export function mount(section, context) {
 
   const hint = section.querySelector('[data-hint]');
   const finalButton = section.querySelector('[data-final-envelope]');
+  const cheersButton = section.querySelector('[data-cheers]');
   const nameFor = (character) => messages.get(character.id)?.characterName || character.name;
   let celebrating = false;
 
@@ -104,14 +106,19 @@ export function mount(section, context) {
   /* ---- the final letter's envelope -------------------------------------- */
 
   section.querySelector('[data-final-label]').textContent =
-    finalLetter?.envelopeLabel || 'One last letter, from all of us';
-  finalButton.setAttribute('aria-label', finalLetter?.envelopeLabel || 'One last letter, from all of us');
+    finalLetter?.envelopeLabel || 'One last letter';
+  finalButton.setAttribute('aria-label', finalLetter?.envelopeLabel || 'One last letter');
   finalButton.addEventListener('click', () => {
+    if (celebrating) return; // the first toast is about to open it anyway
+    openFinalLetter(finalButton);
+  });
+
+  /* ---- "Cheers!": the toast again, whenever Viraat likes ----------------- */
+
+  cheersButton.hidden =
+    celebrationSettings?.enabled === false || celebrationSettings?.replay === false;
+  cheersButton.addEventListener('click', () => {
     if (celebrating || active) return; // one celebration at a time
-    if (celebrationSettings?.enabled === false || celebrationSettings?.replay === false) {
-      openFinalLetter(finalButton);
-      return;
-    }
     celebrate({ replay: true });
   });
 
@@ -130,18 +137,41 @@ export function mount(section, context) {
   let active = null; // the running celebration ({ done, cancel }), if any
 
   /**
-   * The first time (replay false): after the fourth letter, once; it
-   * unlocks the gold envelope. Afterwards (replay true): every time the
-   * gold envelope is opened, with a shorter lead-in.
+   * The first time (replay false): after the fourth letter, once; it opens
+   * the final letter and reveals the gold envelope and "Cheers!". After
+   * that (replay true): each time "Cheers!" is pressed, with a shorter
+   * lead-in and no letter.
    */
   function celebrate({ replay = false } = {}) {
     if (celebrating || active) return;
     if (!replay && progress.finalRevealed) return;
-    celebrating = true;
-    if (!replay) {
-      progress.markFinalUnlocked();
-      emit('letters:all-read', { read: progress.list() });
+
+    if (replay) {
+      // The page stays usable (a letter can even be opened while it plays,
+      // with the celebration around it); only "Cheers!" waits for the end.
+      cheersButton.setAttribute('aria-disabled', 'true');
+      section.classList.add('is-celebrating');
+      const run = runCelebration({
+        settings: celebrationSettings || {},
+        audio,
+        stage: section.querySelector('.stage'),
+        artwork,
+        accents: characters.map((c) => c.accent).filter(Boolean),
+        letterLayer: document.querySelector('[data-letter]'),
+        replay: true,
+      });
+      active = run;
+      run.done.finally(() => {
+        if (active === run) active = null;
+        section.classList.remove('is-celebrating');
+        cheersButton.removeAttribute('aria-disabled');
+      });
+      return;
     }
+
+    celebrating = true;
+    progress.markFinalUnlocked();
+    emit('letters:all-read', { read: progress.list() });
 
     // Nothing else can be opened during the lead-in (the picture and the
     // envelopes can't be clicked or tabbed to).
@@ -149,14 +179,12 @@ export function mount(section, context) {
     section.classList.add('is-celebrating');
 
     const reveal = () => {
-      if (!replay) {
-        progress.markFinalRevealed();
-        showFinalEnvelope();
-      }
+      progress.markFinalRevealed();
+      showFinalEnvelope();
       section.inert = false;
       celebrating = false;
       openFinalLetter(finalButton);
-      if (!replay) emit('final-letter:revealed');
+      emit('final-letter:revealed');
     };
 
     if (celebrationSettings?.enabled === false) {
@@ -173,8 +201,8 @@ export function mount(section, context) {
       accents: characters.map((c) => c.accent).filter(Boolean),
       onLetter: reveal,
       letterLayer: document.querySelector('[data-letter]'),
-      replay,
     });
+    run.opensLetter = true;
     active = run;
     run.done.finally(() => {
       if (active === run) active = null;
@@ -201,9 +229,9 @@ export function mount(section, context) {
   on('letter:close', ({ characterId }) => {
     overlay.setActive(null);
     if (characterId === FINAL_ID) {
-      // Closed while the celebration is still going: end it gently, so a
-      // new one (reopening the envelope) starts cleanly.
-      active?.cancel();
+      // Closed while the first celebration (which opened it) is still
+      // going: end it gently. A "Cheers!" toast carries on regardless.
+      if (active?.opensLetter) active.cancel();
       return;
     }
     // The envelope opens as the letter closes, so the change is seen.

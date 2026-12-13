@@ -117,9 +117,9 @@ export const CELEBRATION = {
     reducedMotionLetterAt: 1300, // with reduced motion: glow only, then the letter
   },
 
-  // Reopening the final letter from its envelope. Only the waiting is
-  // shorter; the sounds always play in full.
-  replay: true,            // false: the envelope just opens the letter
+  // "Cheers!" beside the gold envelope, every time after that (the letter
+  // doesn't open). Only the waiting is shorter; the sounds play in full.
+  replay: true,            // false: no "Cheers!" button
   replayTiming: {
     toastAt: 200,
     magicAt: 200,

@@ -41,7 +41,7 @@ export const LETTER_ADDRESS = 'For Viraat';     // small heading above the final
 
 export const FINAL_LETTER = {                    // the collective letter
   title: 'From all of us',
-  envelopeLabel: 'One last letter, from all of us',
+  envelopeLabel: 'One last letter',
   align: 'center',      // set like a dedication; 'left' reads better when long
   italicOpening: true,  // the first paragraph in italics
   message: `…`,
@@ -198,7 +198,9 @@ export const SOUND_EFFECTS = {
 ## Celebration
 
 When the fourth letter is closed, the four characters raise a toast and the
-collective letter opens.
+collective letter opens. From then on, two things sit beneath the picture:
+the gold envelope, which simply opens the collective letter, and
+**Cheers!**, which raises the toast again.
 
 **The first time** (from the moment the fourth letter is dismissed):
 
@@ -211,26 +213,29 @@ collective letter opens.
 | 4.0 s | The music starts coming back, once the sounds have finished. |
 | 5.0 s | The effects have faded; back to the everyday atmosphere. |
 
-**Every time after that**, opening the gold envelope beneath the picture
-plays it again with a shorter lead-in:
+**Every time after that**, pressing **Cheers!** beside the gold envelope
+plays it again with a shorter lead-in, and without the letter:
 
 | Time | What happens |
 |---|---|
 | 0 s | The music begins to soften. |
 | 0.2 s | Toast and chime, glimmer and motes. |
 | 0.8 s | Fireworks and confetti. |
-| 1.2 s | The letter fades in. |
 | ~3.5 s | The music starts coming back (after the sounds). |
 | ~4.5 s | The effects are gone. |
 
 Only the waiting is shorter; the sounds always play in full.
 
-- **One at a time:** clicks on the envelope during a celebration are ignored.
-- **Closing the letter early** fades the effects and sounds out within 0.4 s
-  and brings the music back; reopening starts a fresh celebration.
+- **One at a time:** presses of Cheers! during a celebration are ignored
+  (it shows dimmed until the effects are gone).
+- **The gold envelope** never plays the celebration; it opens the letter,
+  every time. Opened while a Cheers! toast is still going, the effects carry
+  on around the letter.
+- **Closing the letter early** during the first celebration fades the
+  effects and sounds out within 0.4 s and brings the music back.
 - **No automatic repeats:** it plays by itself only once. If the page is
   closed during it, it plays again on the next visit so the letter is never
-  missed; after that, only the gold envelope starts it.
+  missed; after that, only Cheers! starts it.
 - **Music:** softened to a fifth (at the default volume, a level that keeps
   the effects clearly above it), never restarted, never louder than the
   visitor had it, and the softened level is never saved as their volume.
@@ -241,14 +246,14 @@ Only the waiting is shorter; the sounds always play in full.
 
 ```js
 export const CELEBRATION = {
-  enabled: true,                   // false: the collective letter just opens
+  enabled: true,                   // false: the collective letter just opens, no Cheers!
   toastPoint: { x: 1095, y: 600 }, // where the mugs meet, in artwork pixels
   timing: {                        // the first time
     toastAt: 800, magicAt: 800, fireworksAt: 1500, letterAt: 2500,
     restoreAt: 4000, fadeOutAt: 4000, endAt: 5000, reducedMotionLetterAt: 1300,
   },
-  replay: true,                    // false: the gold envelope just opens the letter
-  replayTiming: {                  // every time after that
+  replay: true,                    // false: no Cheers! button
+  replayTiming: {                  // every time after that (Cheers!)
     toastAt: 200, magicAt: 200, fireworksAt: 800, letterAt: 1200,
     restoreAt: 3500, fadeOutAt: 3500, endAt: 4500, reducedMotionLetterAt: 500,
   },

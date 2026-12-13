@@ -7,7 +7,8 @@
  *   letters-read    which of the four letters have been opened
  *   final-unlocked  all four have been read, so the final letter exists
  *   final-revealed  the one-time toast and celebration has shown the final
- *                   letter (it never plays again)
+ *                   letter (it never plays by itself again; "Cheers!"
+ *                   replays it on request, which isn't saved)
  *
  * Each is stored on its own. If a refresh interrupts the celebration before
  * the final letter appeared, `celebrationPending` is true on the next visit
